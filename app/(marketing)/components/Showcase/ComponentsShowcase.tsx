@@ -7,7 +7,7 @@ export default function ComponentsShowcase() {
     <section className="overflow-x-clip py-10 md:py-20">
       <div className="container mx-auto">
         <div className="flex flex-col items-center">
-          <ShowcaseHeading />
+          {/* <ShowcaseHeading /> */}
           <ShowcaseFeaturedVideo />
           <ShowcaseVideoGallery />
         </div>

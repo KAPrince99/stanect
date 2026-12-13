@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { NAV_LINKS } from "./navLinks";
+import { isSectionLink, NAV_LINKS } from "./navLinks";
 import { memo } from "react";
 
 interface DesktopNavProps {
@@ -20,7 +20,9 @@ function DesktopNav({ activeSection, onSelectSection }: DesktopNavProps) {
             href={link.href}
             aria-current={isActive ? "page" : undefined}
             onClick={(event) => {
-              onSelectSection(link.id);
+              if (isSectionLink(link)) {
+                onSelectSection(link.id);
+              }
               event.currentTarget.blur();
             }}
             className={`outline-none ring-0 font-medium transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 ${

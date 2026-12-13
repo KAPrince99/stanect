@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import ScenarioList from "./components/Scenario/ScenarioList";
+import BrandWordmark from "./components/BrandWordmark";
 
 export const metadata: Metadata = {
   title: "Stanect – AI Voice Companion to Practice Real Conversations",
@@ -88,6 +89,7 @@ export default async function Homepage() {
       <ComponentsShowcase />
       <ScenarioList />
       <Pricing />
+      <BrandWordmark />
       <Footer />
     </MarketingLayout>
   );

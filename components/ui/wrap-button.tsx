@@ -1,8 +1,9 @@
 /* eslint-disable no-restricted-syntax -- bespoke hero CTA with its own gradient, intentionally outside the Button system */
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Globe } from "lucide-react";
+import { Globe } from "lucide-react";
 
+import { HoverArrow } from "@/components/ui/HoverArrow";
 import { cn } from "@/lib/utils";
 
 interface WrapButtonProps {
@@ -21,21 +22,18 @@ const WrapButton: React.FC<WrapButtonProps> = ({
       <Link href={href ? href : "#"}>
         <div
           className={cn(
-            "group cursor-pointer border group border-[#3B3A3A] bg-[#151515] gap-2  h-16 flex items-center p-[11px] rounded-full",
+            "group flex h-16 cursor-pointer items-center gap-2 rounded-full border border-[#3B3A3A] bg-[#151515] p-[11px]",
             className,
           )}
         >
-          <div className="border border-[#3B3A3A] dark:bg-amber-200 bg-amber-500 font-mono  h-[43px] rounded-full flex items-center justify-center text-black ">
-            <Globe className="mx-2 animate-spin " />
-            <p className="font-medium tracking-tight mr-3">
+          <div className="flex h-[43px] items-center justify-center rounded-full border border-[#3B3A3A] bg-amber-500 font-mono text-black dark:bg-amber-200">
+            <Globe className="mx-2 animate-spin" />
+            <p className="mr-3 font-medium tracking-tight">
               {children ? children : "Get Started"}
             </p>
-          </div>
-          <div className="text-[#3b3a3a] group-hover:ml-2  ease-in-out transition-all size-[26px] flex items-center justify-center rounded-full border-2 border-[#3b3a3a]  ">
-            <ArrowRight
-              size={18}
-              className="group-hover:rotate-45 ease-in-out transition-all "
-            />
+            <span className="mr-3">
+              <HoverArrow />
+            </span>
           </div>
         </div>
       </Link>

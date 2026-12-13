@@ -1,11 +1,11 @@
 "use client";
 
-import { MoveRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 
 import { Button } from "@/components/ui/button";
+import { HoverArrow } from "@/components/ui/HoverArrow";
 import { motionTransition } from "@/lib/motion";
 
 const fade = {
@@ -92,10 +92,15 @@ export default function CompanyAbout() {
               animate="visible"
               className="mt-10 flex flex-wrap items-center gap-4"
             >
-              <Button asChild variant="primary" size="lg">
+              <Button
+                asChild
+                variant="primary"
+                size="lg"
+                className="group hover:from-brand-from hover:to-brand-to"
+              >
                 <Link href="/">
                   Try Stanect
-                  <MoveRight className="h-4 w-4" />
+                  <HoverArrow />
                 </Link>
               </Button>
               <Button asChild variant="secondary" size="lg">

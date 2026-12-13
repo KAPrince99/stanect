@@ -17,9 +17,9 @@ describe("marketing buttons", () => {
       <NavbarPrimaryAction isLoading={false} isSignedIn={false} onClick={vi.fn()} />,
     );
 
-    const start = screen.getByRole("link", { name: "Start For Free" });
+    const start = screen.getByRole("link", { name: "Begin" });
     expect(start).toHaveAttribute("href", "/login");
-    expect(start).toHaveClass("from-brand-from", "rounded-full", "h-11");
+    expect(start).toHaveClass("from-brand-from", "rounded-full", "h-10");
 
     rerender(
       <NavbarPrimaryAction isLoading={false} isSignedIn onClick={vi.fn()} />,

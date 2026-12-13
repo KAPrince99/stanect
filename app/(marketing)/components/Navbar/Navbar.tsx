@@ -7,12 +7,16 @@ import { useScrollToSection } from "@/hooks/useScrollToSection";
 
 import NavbarActions from "./NavbarActions";
 import { NavbarLogo } from "./NavbarLogo";
-import { NAV_LINKS } from "./navLinks";
+import { isSectionLink, NAV_LINKS } from "./navLinks";
 import DesktopNav from "./DesktopNav";
+
+const SECTION_LINKS = NAV_LINKS.filter(isSectionLink);
 
 export default function Navbar() {
   const [isLoading, setIsLoading] = useState(false);
-  const [activeSection, setActiveSection] = useState(NAV_LINKS[0].id);
+  const [activeSection, setActiveSection] = useState(
+    SECTION_LINKS[0]?.id ?? NAV_LINKS[0].id,
+  );
 
   const { isSignedIn } = useUser();
   const { scrollToSection } = useScrollToSection();
@@ -30,7 +34,7 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    const elements = NAV_LINKS.map((link) =>
+    const elements = SECTION_LINKS.map((link) =>
       document.getElementById(link.id),
     ).filter((element): element is HTMLElement => Boolean(element));
 

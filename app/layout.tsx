@@ -18,7 +18,6 @@ const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-space",
-  weight: ["500", "600", "700"],
 });
 
 export const metadata: Metadata = {

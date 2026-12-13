@@ -1,5 +1,4 @@
-import { SignedIn, SignedOut } from "@clerk/nextjs";
-import Link from "next/link";
+import { SignedIn } from "@clerk/nextjs";
 
 import { NavbarPrimaryAction } from "./NavbarPrimaryAction";
 import { NavbarUserMenu } from "./NavbarUserMenu";
@@ -27,15 +26,6 @@ function NavbarActions({
       <SignedIn>
         <NavbarUserMenu />
       </SignedIn>
-
-      <SignedOut>
-        <Link
-          href="/login"
-          className="text-sm text-white/80 transition-colors hover:text-amber-300"
-        >
-          Log In
-        </Link>
-      </SignedOut>
     </div>
   );
 }

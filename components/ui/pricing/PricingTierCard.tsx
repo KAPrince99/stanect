@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { TIERS } from "@/app/constants";
 import { Button } from "@/components/ui/button";
+import { HoverArrow } from "@/components/ui/HoverArrow";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Crown, Loader2, Zap } from "lucide-react";
 
@@ -155,10 +156,11 @@ export function PricingTierCard({
             asChild
             variant={tier.popular || tier.crown ? "primary" : "secondary"}
             size="md"
-            className="w-full"
+            className="group w-full hover:from-brand-from hover:to-brand-to"
           >
             <Link href="/login">
               {tier.key === "free" ? "Start for free" : tier.cta}
+              <HoverArrow />
             </Link>
           </Button>
         ) : (

@@ -1,8 +1,7 @@
 import { Button } from "@/components/ui/button";
-import LordIcon from "@/components/ui/lordIcon";
+import { HoverArrow } from "@/components/ui/HoverArrow";
 import Image from "next/image";
 import Link from "next/link";
-import { lordColors } from "@/lib/brand";
 
 interface ScenarioProps {
   scenario: {
@@ -49,7 +48,7 @@ export default function Scenario({ scenario }: ScenarioProps) {
           <h2
             className={`text-5xl md:text-6xl lg:text-7xl tracking-tight 
                         bg-linear-to-r from-white via-white to-white/70 bg-clip-text text-transparent
-                        font-display mb-6`}
+                        font-display font-bold mb-6`}
           >
             {title}
           </h2>
@@ -67,17 +66,11 @@ export default function Scenario({ scenario }: ScenarioProps) {
               asChild
               variant="primary"
               size="md"
-              className="min-w-40 shadow-lg hover:scale-105"
+              className="group min-w-40 shadow-lg hover:from-brand-from hover:to-brand-to"
             >
               <Link href="/dashboard">
                 Get Started
-                <LordIcon
-                  src="https://cdn.lordicon.com/jarmuava.json"
-                  trigger="loop"
-                  colors={lordColors({ primary: "black" })}
-                  height={20}
-                  width={20}
-                />
+                <HoverArrow />
               </Link>
             </Button>
           </div>
