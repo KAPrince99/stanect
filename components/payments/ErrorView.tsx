@@ -2,6 +2,7 @@ import { XCircleIcon } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { CtaButton } from "@/components/ui/CtaButton";
 
 interface ErrorViewProps {
   message?: string;
@@ -19,9 +20,9 @@ export default function ErrorView({ message }: ErrorViewProps) {
           "We couldn't process your transaction. Try again or use a different card."}
       </p>
       <div className="flex w-full max-w-xs flex-col gap-3 sm:flex-row">
-        <Button asChild variant="primary" size="md" className="w-full sm:flex-1">
-          <Link href="/pricing">Try Again</Link>
-        </Button>
+        <CtaButton href="/pricing" size="md" className="w-full sm:flex-1">
+          Try Again
+        </CtaButton>
         <Button
           asChild
           variant="secondary"

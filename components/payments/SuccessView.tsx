@@ -1,7 +1,6 @@
 import { CheckCircleIcon } from "lucide-react";
-import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { CtaButton } from "@/components/ui/CtaButton";
 
 export default function SuccessView({ planName }: { planName: string }) {
   return (
@@ -17,14 +16,9 @@ export default function SuccessView({ planName }: { planName: string }) {
         </span>{" "}
         tier. Your account features have been unlocked.
       </p>
-      <Button
-        asChild
-        variant="primary"
-        size="md"
-        className="w-full max-w-xs"
-      >
-        <Link href="/dashboard">Go to Dashboard</Link>
-      </Button>
+      <CtaButton href="/dashboard" size="md" className="w-full max-w-xs">
+        Go to Dashboard
+      </CtaButton>
     </div>
   );
 }

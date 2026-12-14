@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { Button } from "../button";
+import { CtaButton } from "@/components/ui/CtaButton";
 
 export default function UpdatePlan({
   label = "Upgrade Plan",
@@ -9,13 +8,12 @@ export default function UpdatePlan({
   label?: string;
 }) {
   return (
-    <Button
-      asChild
-      variant="primary"
+    <CtaButton
+      href="/pricing"
       size="md"
       className="w-full shadow-2xl shadow-amber-500/40 sm:w-auto"
     >
-      <Link href="/pricing">{label}</Link>
-    </Button>
+      {label}
+    </CtaButton>
   );
 }

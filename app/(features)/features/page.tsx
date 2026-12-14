@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { CtaButton } from "@/components/ui/CtaButton";
 
 export const metadata: Metadata = {
   title: "Features – Stanect AI",
@@ -61,14 +62,13 @@ export default function FeaturesPage() {
         </ul>
 
         <div className="mt-10 flex flex-wrap gap-3">
-          <Button
-            asChild
-            variant="primary"
+          <CtaButton
+            href="/pricing"
             size="md"
             className="shadow-lg shadow-amber-500/30"
           >
-            <Link href="/pricing">View plans</Link>
-          </Button>
+            View plans
+          </CtaButton>
           <Button asChild variant="secondary" size="md">
             <Link href="/dashboard">Open dashboard</Link>
           </Button>

@@ -1,12 +1,12 @@
 "use client";
 
 import { CompanionProps } from "@/types/types";
-import { Loader2, MoveRight } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { memo } from "react";
 import { motion } from "framer-motion";
 
 import CompanionOverviewCard from "../HomeDashboard/CompanionOverviewCard";
-import { Button } from "../button";
+import { CtaButton } from "../CtaButton";
 import { motionTransition, motionVariants } from "@/lib/motion";
 import PreviewSummary from "./PreviewSummary";
 import PreviewEditSteps from "./PreviewEditSteps";
@@ -63,20 +63,19 @@ function PreviewView({
             <PreviewEditSteps onEditStep={onEditStep} />
             <PreviewValidationIssues issues={validationIssues} />
 
-            <Button
-              variant="primary"
+            <CtaButton
               size="lg"
               className="w-full shadow-xl shadow-amber-500/20"
               disabled={isCreating || validationIssues.length > 0}
               onClick={onCreate}
+              leading={
+                isCreating ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : null
+              }
             >
               Create Companion
-              {isCreating ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <MoveRight className="h-5 w-5" />
-              )}
-            </Button>
+            </CtaButton>
 
             <p className="type-meta text-center">
               You can edit these details later in your dashboard.

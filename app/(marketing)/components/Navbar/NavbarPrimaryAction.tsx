@@ -1,8 +1,6 @@
 import { Loader2 } from "lucide-react";
-import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
-import { HoverArrow } from "@/components/ui/HoverArrow";
+import { MarketingCta } from "@/components/ui/MarketingCta";
 
 interface NavbarPrimaryActionProps {
   isLoading: boolean;
@@ -16,19 +14,14 @@ export function NavbarPrimaryAction({
   onClick,
 }: NavbarPrimaryActionProps) {
   return (
-    <Button
-      asChild
+    <MarketingCta
+      href={isSignedIn ? "/dashboard" : "/login"}
       onClick={onClick}
       disabled={isLoading}
-      variant="primary"
-      size="lg"
-      className="group hidden h-10 px-10 text-base tracking-wide shadow-lg hover:from-brand-from hover:to-brand-to md:flex"
+      leading={isLoading ? <Loader2 className="animate-spin" /> : null}
+      className="hidden md:flex"
     >
-      <Link href={isSignedIn ? "/dashboard" : "/login"}>
-        {isLoading ? <Loader2 className="animate-spin" /> : null}
-        {isSignedIn ? "Dashboard" : "Begin"}
-        <HoverArrow />
-      </Link>
-    </Button>
+      {isSignedIn ? "Dashboard" : "Begin"}
+    </MarketingCta>
   );
 }

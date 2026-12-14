@@ -6,7 +6,7 @@ import { Loader2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
+import { CtaButton } from "@/components/ui/CtaButton";
 
 const VERIFY_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 400;
@@ -80,16 +80,14 @@ function Unconfirmed({
         We couldn&apos;t reach Paystack to confirm this charge. It may still
         have gone through.
       </p>
-      <Button
-        type="button"
-        variant="primary"
+      <CtaButton
         size="md"
         onClick={onCheckAgain}
         disabled={checking}
         className="mt-6 w-full"
       >
         {checking ? "Checking…" : "Check again"}
-      </Button>
+      </CtaButton>
       <Link href="/pricing" className="type-meta mt-3 text-white/70 underline">
         Back to pricing
       </Link>

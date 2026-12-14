@@ -5,7 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 
 import { Button } from "@/components/ui/button";
-import { HoverArrow } from "@/components/ui/HoverArrow";
+import { MarketingCta } from "@/components/ui/MarketingCta";
 import { motionTransition } from "@/lib/motion";
 
 const fade = {
@@ -92,17 +92,7 @@ export default function CompanyAbout() {
               animate="visible"
               className="mt-10 flex flex-wrap items-center gap-4"
             >
-              <Button
-                asChild
-                variant="primary"
-                size="lg"
-                className="group hover:from-brand-from hover:to-brand-to"
-              >
-                <Link href="/">
-                  Try Stanect
-                  <HoverArrow />
-                </Link>
-              </Button>
+              <MarketingCta href="/">Try Stanect</MarketingCta>
               <Button asChild variant="secondary" size="lg">
                 <Link
                   href="https://github.com/KAPrince99/stanect"

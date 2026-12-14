@@ -7,6 +7,7 @@ import { useConvoStore } from "@/store/use-convo-store";
 
 import { useConvoStage } from "./ConvoStageContext";
 import { Button } from "../button";
+import { CtaButton } from "../CtaButton";
 import {
   Dialog,
   DialogContent,
@@ -69,15 +70,14 @@ function SessionEndedModal() {
         </DialogHeader>
 
         <div className="space-y-3 pt-6">
-          <Button
-            variant="primary"
+          <CtaButton
             size="md"
             className="w-full"
             onClick={active.primaryAction}
+            leading={active.primaryIcon}
           >
-            {active.primaryIcon}
             {active.primaryLabel}
-          </Button>
+          </CtaButton>
 
           <Button
             variant="secondary"

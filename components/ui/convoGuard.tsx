@@ -4,6 +4,7 @@ import { ShieldAlert, Clock, Zap, RefreshCw } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { CtaButton } from "@/components/ui/CtaButton";
 
 interface ConvoGuardProps {
   reason: "trial_expired" | "daily_limit_reached" | "check_failed";
@@ -50,34 +51,28 @@ export default function ConvoGuard({
 
         <div className="flex flex-col gap-3">
           {isCheckFailed && onRetry ? (
-            <Button
-              type="button"
-              variant="primary"
+            <CtaButton
               size="lg"
               onClick={onRetry}
               disabled={isRetrying}
               className="shadow-lg shadow-orange-500/20"
+              leading={
+                <RefreshCw
+                  className={`h-4 w-4 ${isRetrying ? "animate-spin" : ""}`}
+                />
+              }
             >
-              <RefreshCw
-                className={`mr-2 h-4 w-4 ${isRetrying ? "animate-spin" : ""}`}
-              />
               {isRetrying ? "Checking…" : "Try again"}
-            </Button>
+            </CtaButton>
           ) : (
-            <Button
-              asChild
-              variant="primary"
+            <CtaButton
+              href="/pricing"
               size="lg"
               className="shadow-lg shadow-orange-500/20"
+              leading={<Zap className="h-4 w-4 fill-current" />}
             >
-              <Link
-                href="/pricing"
-                className="flex items-center justify-center gap-2"
-              >
-                <Zap className="h-4 w-4 fill-current" />
-                Upgrade to Pro
-              </Link>
-            </Button>
+              Upgrade to Pro
+            </CtaButton>
           )}
 
           <Button

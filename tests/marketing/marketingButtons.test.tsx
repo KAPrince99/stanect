@@ -30,16 +30,16 @@ describe("marketing buttons", () => {
     );
   });
 
-  it("the scenario Get Started is one primary link, not a link inside a button", () => {
+  it("the scenario Start is one primary link, not a link inside a button", () => {
     render(
       <Scenario
         scenario={{ id: 1, title: "Gym", message: "Say hi.", imageUrl: "" }}
       />,
     );
 
-    const link = screen.getByRole("link", { name: "Get Started" });
+    const link = screen.getByRole("link", { name: "Start" });
     expect(link).toHaveAttribute("href", "/dashboard");
-    expect(link).toHaveClass("from-brand-from", "rounded-full", "h-11");
+    expect(link).toHaveClass("from-brand-from", "rounded-full", "h-10", "text-base");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -50,6 +50,7 @@ describe("marketing buttons", () => {
       "from-brand-from",
       "rounded-full",
       "h-11",
+      "group",
     );
     expect(screen.getByRole("link", { name: "Open dashboard" })).toHaveClass(
       "border-white/20",
@@ -58,11 +59,11 @@ describe("marketing buttons", () => {
     );
   });
 
-  it("the company page uses the shared 48px pills instead of square hand-made links", () => {
+  it("the company page uses the shared Begin-style CTA for Try Stanect", () => {
     render(<CompanyAbout />);
 
     const tryIt = screen.getByRole("link", { name: /Try Stanect/ });
-    expect(tryIt).toHaveClass("from-brand-from", "rounded-full", "h-12");
+    expect(tryIt).toHaveClass("from-brand-from", "rounded-full", "h-10", "text-base");
 
     const github = screen.getByRole("link", { name: "GitHub" });
     expect(github).toHaveAttribute("target", "_blank");
@@ -79,9 +80,9 @@ describe("marketing buttons", () => {
     expect(startFree).toHaveAttribute("href", "/login");
     expect(goPro).toHaveAttribute("href", "/login");
     expect(claimThrone).toHaveAttribute("href", "/login");
-    expect(startFree).toHaveClass("border-white/20", "rounded-full", "h-11");
-    expect(goPro).toHaveClass("from-brand-from", "rounded-full", "h-11");
-    expect(claimThrone).toHaveClass("from-brand-from", "rounded-full", "h-11");
+    expect(startFree).toHaveClass("border-white/20", "rounded-full", "h-10", "text-base");
+    expect(goPro).toHaveClass("from-brand-from", "rounded-full", "h-10", "text-base");
+    expect(claimThrone).toHaveClass("from-brand-from", "rounded-full", "h-10", "text-base");
     expect(screen.queryByRole("button", { name: "Active" })).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Downgrade to Free" }),

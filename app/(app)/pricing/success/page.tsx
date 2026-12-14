@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { CheckCircle2, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CheckCircle2 } from "lucide-react";
+import { CtaButton } from "@/components/ui/CtaButton";
 import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
 
@@ -50,14 +50,13 @@ export default function SuccessPage() {
         </p>
 
         <div className="space-y-4">
-          <Button
-            variant="primary"
+          <CtaButton
             size="md"
             onClick={() => router.push("/dashboard")}
             className="w-full"
           >
-            Go to Dashboard <ArrowRight className="w-5 h-5" />
-          </Button>
+            Go to Dashboard
+          </CtaButton>
         </div>
       </motion.div>
     </div>

@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { memo } from "react";
 
-import { Button } from "@/components/ui/button";
+import { CtaButton } from "@/components/ui/CtaButton";
 
 interface CompanionOverviewCardActionProps {
   cardHref: string;
@@ -12,23 +11,15 @@ function CompanionOverviewCardAction({
   cardHref,
   enableNavigation,
 }: CompanionOverviewCardActionProps) {
-  const buttonContent = (
-    <Button
-      variant="primary"
+  return (
+    <CtaButton
+      href={enableNavigation ? cardHref : undefined}
       size="md"
       className="w-full shadow-lg"
       disabled={!enableNavigation}
     >
       Start Convo
-    </Button>
-  );
-
-  return enableNavigation ? (
-    <Link href={cardHref} className="block">
-      {buttonContent}
-    </Link>
-  ) : (
-    buttonContent
+    </CtaButton>
   );
 }
 

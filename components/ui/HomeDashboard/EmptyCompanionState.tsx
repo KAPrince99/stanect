@@ -2,10 +2,10 @@
 
 import { memo } from "react";
 import { motion } from "framer-motion";
-import { Loader2, MoveRight, Sparkles } from "lucide-react";
+import { Loader2, Sparkles } from "lucide-react";
 
 import LordIcon from "../lordIcon";
-import { Button } from "../button";
+import { CtaButton } from "../CtaButton";
 import { motionTransition, motionVariants } from "@/lib/motion";
 import { lordColors } from "@/lib/brand";
 
@@ -54,21 +54,17 @@ function EmptyCompanionState({
         </p>
 
         <div className="mt-8">
-          <Button
-            type="button"
-            variant="primary"
+          <CtaButton
             size="lg"
             className="w-full shadow-2xl shadow-amber-500/40 sm:w-auto"
             onClick={onStartSetup}
             disabled={isPending}
+            leading={
+              isPending ? <Loader2 className="size-5 animate-spin" /> : null
+            }
           >
             Start Companion Setup
-            {isPending ? (
-              <Loader2 className="size-5 animate-spin" />
-            ) : (
-              <MoveRight className="size-5" />
-            )}
-          </Button>
+          </CtaButton>
         </div>
       </div>
     </motion.div>

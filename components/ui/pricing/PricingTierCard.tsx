@@ -1,9 +1,8 @@
 ﻿"use client";
 
-import Link from "next/link";
 import { TIERS } from "@/app/constants";
 import { Button } from "@/components/ui/button";
-import { HoverArrow } from "@/components/ui/HoverArrow";
+import { MarketingCta } from "@/components/ui/MarketingCta";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Crown, Loader2, Zap } from "lucide-react";
 
@@ -152,17 +151,13 @@ export function PricingTierCard({
         </div>
 
         {isMarketing ? (
-          <Button
-            asChild
+          <MarketingCta
+            href="/login"
             variant={tier.popular || tier.crown ? "primary" : "secondary"}
-            size="md"
-            className="group w-full hover:from-brand-from hover:to-brand-to"
+            className="w-full"
           >
-            <Link href="/login">
-              {tier.key === "free" ? "Start for free" : tier.cta}
-              <HoverArrow />
-            </Link>
-          </Button>
+            {tier.key === "free" ? "Start for free" : tier.cta}
+          </MarketingCta>
         ) : (
           <Button
             variant={button.variant}

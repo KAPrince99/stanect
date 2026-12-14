@@ -3,13 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { memo } from "react";
-import { ArrowRight } from "lucide-react";
 
 import { lordColors } from "@/lib/brand";
 import { usePrefetchRoute } from "@/hooks/usePrefetchRoute";
 import { cn } from "@/lib/utils";
 
 import { Button } from "../button";
+import { CtaButton } from "../CtaButton";
 import LordIcon from "../lordIcon";
 import { CREATE_LORD_ICON } from "../sidebar/sidebarNavConfig";
 import { DASHBOARD_CONTINUE_AVATAR_INSET } from "./dashboard-layout";
@@ -58,25 +58,19 @@ function DashboardContinueStrip({
           Keep going with{" "}
           <span className="font-semibold text-white">{companionName}</span>?
         </p>
-        <Button
-          asChild
-          variant="primary"
+        <CtaButton
+          href={continueHref}
           size="sm"
           className={cn(THIN_PILL, "shrink-0 border-0")}
+          prefetch
+          aria-label="Continue convo"
+          onMouseEnter={() => prefetchRoute(continueHref)}
+          onFocus={() => prefetchRoute(continueHref)}
+          onTouchStart={() => prefetchRoute(continueHref)}
         >
-          <Link
-            href={continueHref}
-            prefetch
-            aria-label="Continue convo"
-            onMouseEnter={() => prefetchRoute(continueHref)}
-            onFocus={() => prefetchRoute(continueHref)}
-            onTouchStart={() => prefetchRoute(continueHref)}
-          >
-            <span className="sm:hidden">Continue</span>
-            <span className="hidden sm:inline">Continue convo</span>
-            <ArrowRight className="size-3.5" />
-          </Link>
-        </Button>
+          <span className="sm:hidden">Continue</span>
+          <span className="hidden sm:inline">Continue convo</span>
+        </CtaButton>
       </div>
 
       {showCreate ? (

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Button } from "./button";
+import { CtaButton } from "./CtaButton";
 import LordIcon from "./lordIcon";
 import { ArrowLeft } from "lucide-react";
 import { lordColors } from "@/lib/brand";
@@ -32,18 +33,27 @@ export default function UpgradeAlert({
           You&apos;ve already brought one to life!
         </p>
         <div className="flex flex-col gap-4">
-          <Button asChild variant="primary" size="lg">
-            <Link href="/pricing">
-              <span>Upgrade to Pro</span>{" "}
+          <CtaButton
+            href="/pricing"
+            size="lg"
+            leading={
               <LordIcon
                 src="https://cdn.lordicon.com/wmqqbxlm.json"
                 trigger="loop"
-                colors={lordColors({ primary: "white", secondary: "accent", tertiary: "cream", quaternary: "accent", quinary: "white" })}
+                colors={lordColors({
+                  primary: "white",
+                  secondary: "accent",
+                  tertiary: "cream",
+                  quaternary: "accent",
+                  quinary: "white",
+                })}
                 height={25}
                 width={25}
               />
-            </Link>
-          </Button>
+            }
+          >
+            Upgrade to Pro
+          </CtaButton>
           <Button
             asChild
             variant="ghost"

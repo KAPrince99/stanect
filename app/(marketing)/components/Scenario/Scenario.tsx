@@ -1,7 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { HoverArrow } from "@/components/ui/HoverArrow";
+import { MarketingCta } from "@/components/ui/MarketingCta";
 import Image from "next/image";
-import Link from "next/link";
 
 interface ScenarioProps {
   scenario: {
@@ -62,17 +60,9 @@ export default function Scenario({ scenario }: ScenarioProps) {
               iseven ? "lg:justify-end" : "lg:justify-start"
             } justify-center md:justify-start`}
           >
-            <Button
-              asChild
-              variant="primary"
-              size="md"
-              className="group min-w-40 shadow-lg hover:from-brand-from hover:to-brand-to"
-            >
-              <Link href="/dashboard">
-                Get Started
-                <HoverArrow />
-              </Link>
-            </Button>
+            <MarketingCta href="/dashboard" className="min-w-40">
+              Start
+            </MarketingCta>
           </div>
         </section>
       </div>
