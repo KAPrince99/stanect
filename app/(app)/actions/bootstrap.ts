@@ -321,45 +321,10 @@ async function createPetraCompanion(input: {
   return data as CompanionRow;
 }
 
-function looksLikeReturningUser(input: {
-  metadata: unknown;
-  companionCount: number;
-  totalLifetimeSeconds: number | null | undefined;
-}) {
-  const completedAt = readFirstOnboardingCompletedAt(input.metadata);
-  const hasUsage = Number(input.totalLifetimeSeconds ?? 0) > 0;
-  return Boolean(completedAt) || input.companionCount > 0 || hasUsage;
-}
-
-/**
- * True when the signed-in user still needs the /welcome bootstrap
- * (no first-onboarding flag, no companions, no usage).
- */
-export async function shouldRunFirstOnboardingBootstrap(): Promise<boolean> {
-  const { userId } = await auth();
-  if (!userId) return false;
-
-  const { supabase } = await import("@/lib/supa-service");
-  const { data: profile } = await supabase
-    .from("users")
-    .select("metadata, total_lifetime_seconds")
-    .eq("clerk_user_id", userId)
-    .maybeSingle();
-
-  if (!profile) return true;
-
-  const companions = await listCompanions(supabase, userId);
-  return !looksLikeReturningUser({
-    metadata: profile.metadata,
-    companionCount: companions.length,
-    totalLifetimeSeconds: profile.total_lifetime_seconds,
-  });
-}
-
 /**
  * First-login bootstrap: ensure profile + Petra, then send callers to conversation.
- * Returning users (flag set, or existing companions/usage) skip Petra auto-create
- * unless the force-new-user flag is on.
+ * Returning users (companions / completed flag / usage) skip Petra auto-create
+ * unless the force-new-user flag is on for an empty account.
  */
 export async function bootstrapFirstOnboarding(): Promise<BootstrapResult> {
   const { userId } = await auth();
