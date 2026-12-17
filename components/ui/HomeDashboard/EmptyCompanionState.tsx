@@ -2,17 +2,23 @@
 
 import { memo } from "react";
 import { motion } from "framer-motion";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
-import LordIcon from "../lordIcon";
-import { CtaButton } from "../CtaButton";
-import { motionTransition, motionVariants } from "@/lib/motion";
 import { lordColors } from "@/lib/brand";
+import { motionTransition, motionVariants } from "@/lib/motion";
+import { cn } from "@/lib/utils";
+
+import { Button } from "../button";
+import LordIcon from "../lordIcon";
+import { CREATE_LORD_ICON } from "../sidebar/sidebarNavConfig";
 
 interface EmptyCompanionStateProps {
   onStartSetup: () => void;
   isPending?: boolean;
 }
+
+const CREATE_PILL =
+  "box-border h-16 min-h-16 gap-3 border px-10 py-0 !text-xl font-semibold !leading-none";
 
 function EmptyCompanionState({
   onStartSetup,
@@ -24,49 +30,34 @@ function EmptyCompanionState({
       initial="hidden"
       animate="visible"
       transition={motionTransition.soft}
-      className="flex flex-col items-center justify-center"
+      className="flex min-h-[min(70vh,36rem)] w-full flex-col items-center justify-center"
     >
-      <div className="w-full max-w-2xl rounded-3xl bg-white/5 px-5 py-8 text-center shadow-xl backdrop-blur-xl sm:px-6 sm:py-10 md:px-10 md:py-12">
-        <div className="type-meta mb-6 inline-flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-400/10 px-4 py-1.5 uppercase tracking-wide text-amber-300">
-          <Sparkles className="h-3.5 w-3.5" />
-          New Companion Setup
-        </div>
-
-        <motion.div
-          animate={{ y: [0, -12, 0] }}
-          transition={{ repeat: Infinity, duration: 3.6, ease: "easeInOut" }}
-          className="mb-4"
-        >
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        className={cn(CREATE_PILL, "shrink-0 justify-center border-0")}
+        onClick={onStartSetup}
+        disabled={isPending}
+        aria-label="Create companion"
+      >
+        {isPending ? (
+          <Loader2 className="size-8 animate-spin" />
+        ) : (
           <LordIcon
-            src="https://cdn.lordicon.com/opeotjej.json"
-            trigger="loop"
-            colors={lordColors({ primary: "accent", secondary: "accent", tertiary: "cream", quaternary: "accent" })}
-            height={120}
-            width={120}
+            src={CREATE_LORD_ICON}
+            trigger="hover"
+            colors={lordColors({
+              primary: "accent",
+              secondary: "white",
+              tertiary: "accent",
+            })}
+            width={34}
+            height={34}
           />
-        </motion.div>
-
-        <h2 className="type-display">Create your first companion</h2>
-
-        <p className="type-body mx-auto mt-3 max-w-xl">
-          Build a personalized AI companion with your preferred voice, scene,
-          and style in a guided setup.
-        </p>
-
-        <div className="mt-8">
-          <CtaButton
-            size="lg"
-            className="w-full shadow-2xl shadow-amber-500/40 sm:w-auto"
-            onClick={onStartSetup}
-            disabled={isPending}
-            leading={
-              isPending ? <Loader2 className="size-5 animate-spin" /> : null
-            }
-          >
-            Start Companion Setup
-          </CtaButton>
-        </div>
-      </div>
+        )}
+        Create companion
+      </Button>
     </motion.div>
   );
 }

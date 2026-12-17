@@ -92,7 +92,7 @@ describe("DashboardCompanionList", () => {
     renderWithProviders(<DashboardCompanionList userId="user_test" />);
 
     await user.click(
-      await screen.findByRole("button", { name: "Start Companion Setup" }),
+      await screen.findByRole("button", { name: "Create companion" }),
     );
 
     expect(testMocks.router.push).toHaveBeenCalledWith("/new");
@@ -176,7 +176,7 @@ describe("DashboardCompanionList", () => {
     renderWithProviders(<DashboardCompanionList userId="user_test" />);
 
     expect(
-      await screen.findByRole("heading", { name: "Create your first companion" }),
+      await screen.findByRole("button", { name: "Create companion" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("textbox", { name: "Search companions" }),
@@ -248,7 +248,7 @@ describe("DashboardCompanionList", () => {
       ).toBeInTheDocument();
     });
     expect(
-      screen.queryByRole("heading", { name: "Create your first companion" }),
+      screen.queryByRole("button", { name: "Create companion" }),
     ).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /^Clear$/ }));
@@ -323,7 +323,7 @@ describe("DashboardCompanionList", () => {
       screen.getByRole("heading", { name: "No favorites yet" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Create your first companion" }),
+      screen.queryByRole("button", { name: "Create companion" }),
     ).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Show all" }));

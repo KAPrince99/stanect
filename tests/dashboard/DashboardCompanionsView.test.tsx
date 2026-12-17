@@ -42,7 +42,7 @@ describe("DashboardCompanionsView", () => {
       screen.getByRole("status", { name: "Loading dashboard" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Create your first companion" }),
+      screen.queryByRole("button", { name: "Create companion" }),
     ).not.toBeInTheDocument();
   });
 
@@ -58,14 +58,14 @@ describe("DashboardCompanionsView", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: "Create your first companion" }),
+      screen.getByRole("button", { name: "Create companion" }),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Start Companion Setup" }));
+    await user.click(screen.getByRole("button", { name: "Create companion" }));
     expect(onStartSetup).toHaveBeenCalledOnce();
   });
 
-  it("uses the shared pill buttons: 48px setup and 44px card start", () => {
+  it("uses the shared pill buttons: continue-strip create and 44px card start", () => {
     const { unmount } = renderWithProviders(
       <DashboardCompanionsView
         companions={[]}
@@ -73,10 +73,9 @@ describe("DashboardCompanionsView", () => {
         onStartSetup={vi.fn()}
       />,
     );
-    expect(screen.getByRole("button", { name: "Start Companion Setup" })).toHaveClass(
-      "from-brand-from",
+    expect(screen.getByRole("button", { name: "Create companion" })).toHaveClass(
+      "h-16",
       "rounded-full",
-      "h-12",
     );
     unmount();
 
@@ -87,7 +86,7 @@ describe("DashboardCompanionsView", () => {
         onStartSetup={vi.fn()}
       />,
     );
-    for (const start of screen.getAllByRole("button", { name: "Start Convo" })) {
+    for (const start of screen.getAllByRole("link", { name: "Start Convo" })) {
       expect(start).toHaveClass("from-brand-from", "rounded-full", "h-11");
     }
   });
@@ -102,7 +101,7 @@ describe("DashboardCompanionsView", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "Start Companion Setup" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Create companion" })).toBeDisabled();
   });
 
   it("shows a thin continue row without welcome or a plan badge", () => {
@@ -242,7 +241,7 @@ describe("DashboardCompanionsView", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/of \d+/)).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Create your first companion" }),
+      screen.queryByRole("button", { name: "Create companion" }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: "Create another companion" }),
@@ -359,7 +358,7 @@ describe("DashboardCompanionsView", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Show all" })).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Create your first companion" }),
+      screen.queryByRole("button", { name: "Create companion" }),
     ).not.toBeInTheDocument();
   });
 
@@ -384,7 +383,7 @@ describe("DashboardCompanionsView", () => {
       screen.getByRole("heading", { name: "No favorites match “zzz”" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Create your first companion" }),
+      screen.queryByRole("button", { name: "Create companion" }),
     ).not.toBeInTheDocument();
   });
 });
