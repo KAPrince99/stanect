@@ -76,14 +76,14 @@ function buildSteps(companionName: string, scene?: string | null): TourStep[] {
       title: "Live transcript",
       body:
         transcript.shape === "panel"
-          ? "Your conversation appears here as you talk — useful for review after the call."
-          : "Open the transcript here to follow along while you talk.",
+          ? "Our conversation appears here as we talk — useful for review after the call."
+          : "Open the transcript here to follow along while we talk.",
     },
     {
       target: "[data-tour='convo-delete']",
       shape: "chip",
       title: "Delete companion",
-      body: "Remove this companion anytime. You can always create another from the dashboard.",
+      body: "Remove me anytime. You can always create another from the dashboard.",
     },
     {
       target: "[data-tour='convo-start-call']",

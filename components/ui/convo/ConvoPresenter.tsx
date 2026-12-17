@@ -33,7 +33,14 @@ function ConvoPresenter() {
   const [tourOpen, setTourOpen] = useState(false);
 
   useEffect(() => {
-    if (showOnboardingTour) setTourOpen(true);
+    if (!showOnboardingTour) return;
+
+    // Let the convo UI settle, then start the spotlight tour.
+    const timer = window.setTimeout(() => {
+      setTourOpen(true);
+    }, 1000);
+
+    return () => window.clearTimeout(timer);
   }, [showOnboardingTour]);
 
   const onTourComplete = useCallback(() => {

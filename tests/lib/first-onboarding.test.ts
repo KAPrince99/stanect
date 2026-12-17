@@ -46,4 +46,11 @@ describe("first onboarding metadata", () => {
     process.env.NEXT_PUBLIC_FORCE_NEW_USER_ONBOARDING = "false";
     expect(isForceNewUserOnboarding()).toBe(false);
   });
+
+  it("defaults to NODE_ENV === development when force env is unset", () => {
+    delete process.env.NEXT_PUBLIC_FORCE_NEW_USER_ONBOARDING;
+    expect(isForceNewUserOnboarding()).toBe(
+      process.env.NODE_ENV === "development",
+    );
+  });
 });

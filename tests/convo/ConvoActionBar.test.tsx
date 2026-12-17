@@ -59,7 +59,7 @@ describe("ConvoActionBar", () => {
       "rounded-full",
     );
     expect(screen.getByRole("button", { name: "Show transcript" })).toHaveClass(
-      "size-12",
+      "size-9",
       "rounded-full",
     );
     unmount();

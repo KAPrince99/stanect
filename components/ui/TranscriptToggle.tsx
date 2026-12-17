@@ -21,12 +21,11 @@ export default function TranscriptToggle() {
         data-tour="convo-transcript-toggle"
         variant="glass"
         size="icon"
-        // Same 48px height as the Start Call button beside it.
-        className="size-12 shadow-xl"
+        className="size-9 shadow-xl"
         onClick={() => setShowTranscript(true)}
         aria-label="Show transcript"
       >
-        <MessageCircle className="h-6 w-6 text-white" />
+        <MessageCircle className="h-4 w-4 text-white" />
       </Button>
     </motion.div>
   );

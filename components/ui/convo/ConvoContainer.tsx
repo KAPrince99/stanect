@@ -145,7 +145,7 @@ function ConvoContainer({
       {showSkeleton ? (
         <div className="absolute inset-0 z-40 flex flex-col">
           <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-backdrop-from via-backdrop-via to-backdrop-to" />
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/10 via-transparent to-transparent" />
           <div className="relative flex h-full min-h-0 flex-1 flex-col">
             <ConvoRouteLoading />
           </div>
