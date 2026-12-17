@@ -25,23 +25,25 @@ vi.mock("@/components/ui/auth/AuthStage", () => ({
   default: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 
-describe("auth redirects to welcome", () => {
+describe("auth redirects", () => {
   beforeEach(() => {
     clerkCapture.signIn = null;
     clerkCapture.signUp = null;
   });
 
-  it("SignIn fallbackRedirectUrl is /welcome", () => {
+  it("SignIn sends returning users to the dashboard", () => {
     render(<LoginComponent />);
     expect(clerkCapture.signIn).toMatchObject({
-      fallbackRedirectUrl: "/welcome",
+      forceRedirectUrl: "/dashboard",
+      fallbackRedirectUrl: "/dashboard",
       path: "/login",
     });
   });
 
-  it("SignUp fallbackRedirectUrl is /welcome", () => {
+  it("SignUp sends first-time users to welcome onboarding", () => {
     render(<SignupComponent />);
     expect(clerkCapture.signUp).toMatchObject({
+      forceRedirectUrl: "/welcome",
       fallbackRedirectUrl: "/welcome",
       path: "/sign-up",
     });

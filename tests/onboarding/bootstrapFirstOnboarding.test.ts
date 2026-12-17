@@ -271,10 +271,7 @@ vi.mock("@/lib/supa-service", () => ({
   get supabase() {
     return createMockClient();
   },
-}));
-
-vi.mock("@/lib/supabase", () => ({
-  createSupabaseClient: () => createMockClient(),
+  getSupabaseService: () => createMockClient(),
 }));
 
 vi.mock("@/app/(app)/actions/subs", () => ({

@@ -26,13 +26,10 @@ export function withFirstOnboardingCompletedAt(
 }
 
 /**
- * Dev mock: every sign-in runs the new-user path.
- * - Explicit `true` / `false` wins.
- * - Otherwise defaults on in `development` so local sign-out → sign-in previews the flow.
+ * Opt-in mock: force the new-user onboarding path even for returning accounts.
+ * Only `NEXT_PUBLIC_FORCE_NEW_USER_ONBOARDING=true` enables it; otherwise
+ * bootstrap is first-time-only (no flag / companions / usage → new).
  */
 export function isForceNewUserOnboarding() {
-  const raw = process.env.NEXT_PUBLIC_FORCE_NEW_USER_ONBOARDING;
-  if (raw === "true") return true;
-  if (raw === "false") return false;
-  return process.env.NODE_ENV === "development";
+  return process.env.NEXT_PUBLIC_FORCE_NEW_USER_ONBOARDING === "true";
 }

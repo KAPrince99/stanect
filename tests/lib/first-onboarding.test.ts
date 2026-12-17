@@ -39,18 +39,14 @@ describe("first onboarding metadata", () => {
     });
   });
 
-  it("honors explicit force flag over defaults", () => {
+  it("is off unless force env is explicitly true", () => {
     process.env.NEXT_PUBLIC_FORCE_NEW_USER_ONBOARDING = "true";
     expect(isForceNewUserOnboarding()).toBe(true);
 
     process.env.NEXT_PUBLIC_FORCE_NEW_USER_ONBOARDING = "false";
     expect(isForceNewUserOnboarding()).toBe(false);
-  });
 
-  it("defaults to NODE_ENV === development when force env is unset", () => {
     delete process.env.NEXT_PUBLIC_FORCE_NEW_USER_ONBOARDING;
-    expect(isForceNewUserOnboarding()).toBe(
-      process.env.NODE_ENV === "development",
-    );
+    expect(isForceNewUserOnboarding()).toBe(false);
   });
 });

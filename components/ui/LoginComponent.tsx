@@ -16,7 +16,8 @@ export default function LoginComponent() {
         routing="path"
         path="/login"
         signUpUrl="/sign-up"
-        fallbackRedirectUrl="/welcome"
+        forceRedirectUrl="/dashboard"
+        fallbackRedirectUrl="/dashboard"
         appearance={stanectClerkAppearance}
       />
     </AuthStage>

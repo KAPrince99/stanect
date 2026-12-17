@@ -16,6 +16,7 @@ export default function SignupComponent() {
         routing="path"
         path="/sign-up"
         signInUrl="/login"
+        forceRedirectUrl="/welcome"
         fallbackRedirectUrl="/welcome"
         appearance={stanectClerkAppearance}
       />

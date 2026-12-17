@@ -5,7 +5,7 @@ import { CtaButton } from "@/components/ui/CtaButton";
 
 export default function PillSignInButton() {
   return (
-    <SignInButton mode="modal" forceRedirectUrl="/welcome">
+    <SignInButton mode="modal" forceRedirectUrl="/dashboard">
       <CtaButton
         size="md"
         className="px-5 shadow-xl hover:scale-105 hover:shadow-amber-500/50"

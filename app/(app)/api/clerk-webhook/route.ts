@@ -88,6 +88,18 @@ export async function POST(req: Request) {
         console.error("Supabase sessions delete error:", sessionsError.message);
       }
 
+      const { error: companionsError } = await supabase
+        .from("companions")
+        .delete()
+        .eq("owner_id", clerkId);
+
+      if (companionsError) {
+        console.error(
+          "Supabase companions delete error:",
+          companionsError.message,
+        );
+      }
+
       const { error } = await supabase
         .from("users")
         .delete()
