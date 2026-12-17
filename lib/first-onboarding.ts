@@ -25,6 +25,18 @@ export function withFirstOnboardingCompletedAt(
   };
 }
 
+/** Clear the flag when a new Clerk account reclaims an existing email row. */
+export function withoutFirstOnboardingCompletedAt(
+  metadata: unknown,
+): Record<string, unknown> {
+  const current =
+    metadata && typeof metadata === "object"
+      ? { ...(metadata as Record<string, unknown>) }
+      : {};
+  delete current[FIRST_ONBOARDING_COMPLETED_AT_KEY];
+  return current;
+}
+
 /**
  * Opt-in mock: force the new-user onboarding path even for returning accounts.
  * Only `NEXT_PUBLIC_FORCE_NEW_USER_ONBOARDING=true` enables it; otherwise

@@ -419,4 +419,27 @@ describe("bootstrapFirstOnboarding", () => {
     expect(db.users[0]?.clerk_user_id).toBe("clerk_1");
     expect(db.users[0]?.country).toBe("Ghana");
   });
+
+  it("re-signup with same email still gets first-time onboarding", async () => {
+    db.users.push({
+      id: "u_email",
+      clerk_user_id: "old_clerk",
+      email: "ada@example.com",
+      country: "Ghana",
+      metadata: {
+        [FIRST_ONBOARDING_COMPLETED_AT_KEY]: "2026-01-01T00:00:00.000Z",
+      },
+      total_lifetime_seconds: 120,
+      plan: "free",
+    });
+
+    await expect(bootstrapFirstOnboarding()).resolves.toEqual({
+      kind: "new",
+      companionId: "companion_1",
+    });
+    expect(db.users[0]?.clerk_user_id).toBe("clerk_1");
+    expect(db.users[0]?.total_lifetime_seconds).toBe(0);
+    expect(db.users[0]?.metadata[FIRST_ONBOARDING_COMPLETED_AT_KEY]).toBeTruthy();
+    expect(db.companions).toHaveLength(1);
+  });
 });

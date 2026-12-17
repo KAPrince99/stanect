@@ -5,6 +5,7 @@ import {
   isForceNewUserOnboarding,
   readFirstOnboardingCompletedAt,
   withFirstOnboardingCompletedAt,
+  withoutFirstOnboardingCompletedAt,
 } from "@/lib/first-onboarding";
 
 describe("first onboarding metadata", () => {
@@ -36,6 +37,17 @@ describe("first onboarding metadata", () => {
     ).toEqual({
       favorite_companion_ids: ["c1"],
       [FIRST_ONBOARDING_COMPLETED_AT_KEY]: "2026-03-17T12:00:00.000Z",
+    });
+  });
+
+  it("clears the completed flag while keeping other metadata", () => {
+    expect(
+      withoutFirstOnboardingCompletedAt({
+        favorite_companion_ids: ["c1"],
+        [FIRST_ONBOARDING_COMPLETED_AT_KEY]: "2026-03-17T12:00:00.000Z",
+      }),
+    ).toEqual({
+      favorite_companion_ids: ["c1"],
     });
   });
 

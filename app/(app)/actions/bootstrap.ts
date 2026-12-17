@@ -10,6 +10,7 @@ import {
   isForceNewUserOnboarding,
   readFirstOnboardingCompletedAt,
   withFirstOnboardingCompletedAt,
+  withoutFirstOnboardingCompletedAt,
 } from "@/lib/first-onboarding";
 import { type PlanType } from "@/lib/plan-limits";
 import { hasReachedCompanionLimit } from "@/lib/plan-utils";
@@ -89,11 +90,15 @@ async function ensureUserRow(input: {
     }
 
     if (byEmail) {
+      // New Clerk account + existing email row (re-signup): do not inherit the
+      // previous account's first-onboarding flag or usage, or they skip Petra.
       const { data: linked, error: linkError } = await supabase
         .from("users")
         .update({
           clerk_user_id: input.clerkUserId,
           ...(input.name ? { name: input.name } : {}),
+          metadata: withoutFirstOnboardingCompletedAt(byEmail.metadata),
+          total_lifetime_seconds: 0,
           updated_at: new Date().toISOString(),
         })
         .eq("id", byEmail.id)
@@ -139,7 +144,22 @@ async function ensureUserRow(input: {
       .select(USER_BOOTSTRAP_SELECT)
       .eq("email", input.email)
       .maybeSingle();
-    if (racedEmail) return racedEmail as BootstrapUserRow;
+    if (racedEmail) {
+      const { data: linked, error: linkError } = await supabase
+        .from("users")
+        .update({
+          clerk_user_id: input.clerkUserId,
+          ...(input.name ? { name: input.name } : {}),
+          metadata: withoutFirstOnboardingCompletedAt(racedEmail.metadata),
+          total_lifetime_seconds: 0,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", racedEmail.id)
+        .select(USER_BOOTSTRAP_SELECT)
+        .single();
+
+      if (!linkError && linked) return linked as BootstrapUserRow;
+    }
   }
 
   throw new Error(createError?.message || "Failed to ensure user profile");
