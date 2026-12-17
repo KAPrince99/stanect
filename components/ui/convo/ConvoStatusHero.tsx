@@ -59,6 +59,7 @@ function GlobePortrait({
     <div
       ref={portraitRef}
       data-speaking={speaking}
+      data-tour={role === "assistant" ? "convo-companion-avatar" : undefined}
       className={`absolute top-1/2 z-10 size-10 -translate-y-1/2 sm:size-16 lg:size-20 ${
         side === "left"
           ? "left-0 sm:left-16 lg:left-2"

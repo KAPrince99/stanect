@@ -14,12 +14,19 @@ const ConvoContainer = dynamic(
 
 interface ConvoWrapperProps {
   companionId: string;
+  showOnboardingIntro?: boolean;
 }
 
-export default function ConvoWrapper({ companionId }: ConvoWrapperProps) {
+export default function ConvoWrapper({
+  companionId,
+  showOnboardingIntro = false,
+}: ConvoWrapperProps) {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      <ConvoContainer id={companionId} />
+      <ConvoContainer
+        id={companionId}
+        showOnboardingIntro={showOnboardingIntro}
+      />
     </div>
   );
 }

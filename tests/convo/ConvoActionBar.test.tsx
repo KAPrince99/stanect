@@ -41,7 +41,7 @@ describe("ConvoActionBar", () => {
     const stage = convoStage({ hasAssistantId: false });
     renderBar(stage);
 
-    const start = screen.getByRole("button", { name: "Start Call" });
+    const start = screen.getByRole("button", { name: "Connecting voice…" });
     expect(start).toBeDisabled();
 
     await user.click(start);

@@ -2,11 +2,13 @@
 
 import { motion } from "framer-motion";
 import { MapPin } from "lucide-react";
-import { memo } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 
 import { motionVariants } from "@/lib/motion";
+import { useConvoStore } from "@/store/use-convo-store";
 
 import ConvoActionBar from "./ConvoActionBar";
+import ConvoSpotlightTour from "./ConvoSpotlightTour";
 import { useConvoStage } from "./ConvoStageContext";
 import ConvoStatusHero, { ConvoStatusBadge } from "./ConvoStatusHero";
 import SessionEndedModal from "./sessionEndedModal";
@@ -22,8 +24,25 @@ function ConvoPresenter() {
     companionScene,
     backAction,
     deleteAction,
+    showOnboardingTour,
   } = useConvoStage();
   const scene = companionScene?.trim();
+  const callStatus = useConvoStore((s) => s.callStatus);
+  const isCallLive =
+    callStatus === "ACTIVE" || callStatus === "CONNECTING";
+  const [tourOpen, setTourOpen] = useState(false);
+
+  useEffect(() => {
+    if (showOnboardingTour) setTourOpen(true);
+  }, [showOnboardingTour]);
+
+  const onTourComplete = useCallback(() => {
+    setTourOpen(false);
+  }, []);
+
+  const onTryTourAgain = useCallback(() => {
+    setTourOpen(true);
+  }, []);
 
   return (
     <div className="relative flex h-full min-h-0 w-full flex-1 flex-col">
@@ -61,13 +80,26 @@ function ConvoPresenter() {
           </div>
 
           {deleteAction ? (
-            <div className="absolute top-3 right-3 z-20 sm:top-4 sm:right-4">
+            <div
+              data-tour="convo-delete"
+              className="absolute top-3 right-3 z-20 sm:top-4 sm:right-4"
+            >
               {deleteAction}
             </div>
           ) : null}
 
           <ConvoStatusHero />
           <ConvoActionBar />
+
+          {!tourOpen && !isCallLive ? (
+            <button
+              type="button"
+              onClick={onTryTourAgain}
+              className="type-meta z-20 mb-3 text-white/55 underline-offset-4 transition-colors hover:text-white/85 hover:underline"
+            >
+              Try tour again
+            </button>
+          ) : null}
         </div>
 
         <div className="hidden h-full min-h-0 border-l border-white/10 lg:block">
@@ -77,6 +109,13 @@ function ConvoPresenter() {
           />
         </div>
       </motion.main>
+
+      <ConvoSpotlightTour
+        open={tourOpen}
+        companionName={companionName}
+        companionScene={companionScene}
+        onComplete={onTourComplete}
+      />
 
       <MobileTranscriptOverlay />
       <SessionEndedModal />

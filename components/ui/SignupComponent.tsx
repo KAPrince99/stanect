@@ -10,13 +10,13 @@ export default function SignupComponent() {
   return (
     <AuthStage
       title="Start practicing"
-      description="Create an account, build a companion, and talk out loud — judgment-free."
+      description="Create an account and start talking with Petra in seconds — judgment-free."
     >
       <SignUp
         routing="path"
         path="/sign-up"
         signInUrl="/login"
-        fallbackRedirectUrl="/dashboard"
+        fallbackRedirectUrl="/welcome"
         appearance={stanectClerkAppearance}
       />
     </AuthStage>

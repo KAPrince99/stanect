@@ -37,6 +37,7 @@ export function convoStage(
     onEndCall: vi.fn(),
     onUpgrade: vi.fn(),
     onDashboard: vi.fn(),
+    showOnboardingTour: false,
     ...overrides,
   };
 }

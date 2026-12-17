@@ -1,10 +1,13 @@
+"use client";
+
+import { SignedIn, SignedOut } from "@clerk/nextjs";
 import Image from "next/image";
 import Link from "next/link";
 
-export default function PillBrand() {
+function BrandMark({ href }: { href: string }) {
   return (
     <Link
-      href="/"
+      href={href}
       aria-label="Stanect"
       className="group z-10 flex items-center no-underline outline-none focus:outline-none"
     >
@@ -16,5 +19,18 @@ export default function PillBrand() {
         className="size-8 object-contain sm:size-9"
       />
     </Link>
+  );
+}
+
+export default function PillBrand() {
+  return (
+    <>
+      <SignedOut>
+        <BrandMark href="/" />
+      </SignedOut>
+      <SignedIn>
+        <BrandMark href="/dashboard" />
+      </SignedIn>
+    </>
   );
 }

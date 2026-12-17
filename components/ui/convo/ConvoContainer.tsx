@@ -18,9 +18,13 @@ import { ConvoStageProvider } from "./ConvoStageContext";
 
 interface ConvoContainerProps {
   id: string;
+  showOnboardingIntro?: boolean;
 }
 
-function ConvoContainer({ id }: ConvoContainerProps) {
+function ConvoContainer({
+  id,
+  showOnboardingIntro = false,
+}: ConvoContainerProps) {
   const router = useRouter();
   const { companion, isLoading, userPlan, userAvatarUrl } = useConvoData(id);
   const callStatus = useConvoStore((s) => s.callStatus);
@@ -97,6 +101,7 @@ function ConvoContainer({ id }: ConvoContainerProps) {
       onDashboard,
       backAction,
       deleteAction,
+      showOnboardingTour: showOnboardingIntro && !showSkeleton,
     }),
     [
       id,
@@ -117,6 +122,8 @@ function ConvoContainer({ id }: ConvoContainerProps) {
       onDashboard,
       backAction,
       deleteAction,
+      showOnboardingIntro,
+      showSkeleton,
     ],
   );
 

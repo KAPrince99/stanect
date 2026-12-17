@@ -33,6 +33,7 @@ function ConvoActionBar() {
     <div className="z-20 flex shrink-0 items-center justify-center gap-3 py-4 sm:gap-6 sm:py-6 lg:py-8">
       {!isCallLive ? (
         <Button
+          data-tour="convo-start-call"
           variant="success"
           size="md"
           // Same size as Continue / Create companion on the dashboard.
@@ -47,7 +48,11 @@ function ConvoActionBar() {
             height={20}
             width={20}
           />
-          {showStarting ? "Starting…" : "Start Call"}
+          {showStarting
+            ? "Starting…"
+            : !hasAssistantId
+              ? "Connecting voice…"
+              : "Start Call"}
         </Button>
       ) : (
         <div className="flex items-center gap-4">

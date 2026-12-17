@@ -21,6 +21,8 @@ export type ConvoStageContextValue = {
   onDashboard: () => void;
   backAction?: ReactNode;
   deleteAction?: ReactNode;
+  /** First-run spotlight tour after welcome bootstrap. */
+  showOnboardingTour?: boolean;
 };
 
 const ConvoStageContext = createContext<ConvoStageContextValue | null>(null);

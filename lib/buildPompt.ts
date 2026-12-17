@@ -7,8 +7,13 @@ function personFromVoice(voice?: string | null) {
   return "person";
 }
 
-export function buildFirstMessage(_companion: AssistantCompanionContext) {
-  return "Hey.";
+export function buildFirstMessage(companion: AssistantCompanionContext) {
+  const name = companion.companion_name.trim() || "there";
+  const scene = companion.scene.trim();
+  if (scene) {
+    return `Hey — I'm ${name}. Didn't expect to run into anyone here at ${scene}.`;
+  }
+  return `Hey — I'm ${name}. Good to meet you.`;
 }
 
 export function buildPrompt(companion: AssistantCompanionContext) {

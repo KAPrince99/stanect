@@ -21,6 +21,9 @@ export function useConvoData(id: string) {
     queryKey: ["companions", id],
     queryFn: () => getSingleCompanion(id),
     staleTime: Infinity,
+    // Voice attach can finish after first paint — keep polling until ready.
+    refetchInterval: (query) =>
+      query.state.data && !query.state.data.assistant_id ? 1500 : false,
   });
 
   const { data: subscriptionData, isLoading: isSubscriptionLoading } = useQuery(

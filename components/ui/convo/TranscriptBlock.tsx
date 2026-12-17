@@ -59,6 +59,7 @@ export function TranscriptPanel({
 
   return (
     <aside
+      data-tour="convo-transcript"
       className={`flex h-full min-h-0 w-full flex-col border-white/10 bg-white/10 backdrop-blur-2xl ${className ?? ""}`}
     >
       <div className="flex shrink-0 items-center justify-between border-b border-white/10 p-5">

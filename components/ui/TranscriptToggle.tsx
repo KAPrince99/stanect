@@ -18,6 +18,7 @@ export default function TranscriptToggle() {
     >
       <Button
         type="button"
+        data-tour="convo-transcript-toggle"
         variant="glass"
         size="icon"
         // Same 48px height as the Start Call button beside it.
