@@ -383,16 +383,18 @@ export async function bootstrapFirstOnboarding(): Promise<BootstrapResult> {
   const companions = await listCompanions(supabase, userId);
   const force = isForceNewUserOnboarding();
   const completedAt = readFirstOnboardingCompletedAt(profile.metadata);
-  const returning = looksLikeReturningUser({
-    metadata: profile.metadata,
-    companionCount: companions.length,
-    totalLifetimeSeconds: profile.total_lifetime_seconds,
-  });
+  const hasUsage = Number(profile.total_lifetime_seconds ?? 0) > 0;
 
-  if (!force && returning) {
+  // Already has companions → never send them through the first-run caller redirect again.
+  if (companions.length > 0) {
     if (!completedAt) {
       await markFirstOnboardingCompleted(userId, profile.metadata);
     }
+    return { kind: "returning" };
+  }
+
+  // Empty account with completed flag / usage — skip unless force-new is on.
+  if (!force && (completedAt || hasUsage)) {
     return { kind: "returning" };
   }
 

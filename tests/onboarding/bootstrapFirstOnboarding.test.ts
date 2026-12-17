@@ -368,7 +368,7 @@ describe("bootstrapFirstOnboarding", () => {
     expect(db.users[0]?.metadata[FIRST_ONBOARDING_COMPLETED_AT_KEY]).toBeTruthy();
   });
 
-  it("force mode reuses existing Petra instead of treating as returning", async () => {
+  it("force mode does not yank users who already have companions back to caller", async () => {
     process.env.NEXT_PUBLIC_FORCE_NEW_USER_ONBOARDING = "true";
     db.users.push({
       id: "u1",
@@ -394,10 +394,29 @@ describe("bootstrapFirstOnboarding", () => {
     });
 
     await expect(bootstrapFirstOnboarding()).resolves.toEqual({
-      kind: "new",
-      companionId: "petra_1",
+      kind: "returning",
     });
     expect(db.companions).toHaveLength(1);
+  });
+
+  it("force mode still creates Petra when the account is empty", async () => {
+    process.env.NEXT_PUBLIC_FORCE_NEW_USER_ONBOARDING = "true";
+    db.users.push({
+      id: "u1",
+      clerk_user_id: "clerk_1",
+      email: "ada@example.com",
+      country: null,
+      metadata: {
+        [FIRST_ONBOARDING_COMPLETED_AT_KEY]: "2026-01-01T00:00:00.000Z",
+      },
+      total_lifetime_seconds: 0,
+      plan: "free",
+    });
+
+    await expect(bootstrapFirstOnboarding()).resolves.toEqual({
+      kind: "new",
+      companionId: "companion_1",
+    });
   });
 
   it("links an existing email row when clerk id is missing", async () => {
