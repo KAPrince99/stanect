@@ -50,7 +50,7 @@ function TabFormPresenter({
         onTabClick={onTabClick}
       />
 
-      <div className="relative overflow-hidden">
+      <div data-tour="create-panel" className="relative overflow-hidden">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={activeTabKey}

@@ -6,6 +6,7 @@ import type { CompanionFilter } from "@/lib/companion-search";
 import type { CompanionProps } from "@/types/types";
 
 import { DashboardRouteLoading } from "../AppRouteLoading";
+import TourReplayButton from "../tour/TourReplayButton";
 import DashboardCompanionGrid from "./DashboardCompanionGrid";
 import DashboardContinueStrip from "./DashboardContinueStrip";
 import DashboardSearch from "./DashboardSearch";
@@ -107,6 +108,7 @@ function DashboardCompanionsView({
             isPending={isStartingSetup}
           />
         )}
+        <TourReplayButton surface="dashboard" />
       </div>
     </section>
   );

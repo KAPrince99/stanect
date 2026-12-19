@@ -123,6 +123,7 @@ function DashboardSearch({
   return (
     <div className={DASHBOARD_BELOW_SEARCH}>
       <div
+        data-tour="dashboard-search"
         className={cn(
           "flex w-full min-w-0 items-stretch rounded-3xl border border-white/20 bg-white/5 backdrop-blur-xl",
           DASHBOARD_SEARCH_HEIGHT,

@@ -163,20 +163,22 @@ function ProfileContainer({ userId }: { userId: string }) {
   }
 
   return (
-    <ProfileContainerPresenter
-      imgSrc={profileView.avatar}
-      userFullName={profileView.userFullName}
-      userFirstNameInitial={profileView.userFirstNameInitial}
-      planLabel={profileView.planLabel}
-      userPlan={profileView.userPlan}
-      subscriptionStatus={profileView.subscriptionStatus}
-      dailySecondsUsed={profileView.dailySecondsUsed}
-      companionCount={Array.isArray(companions) ? companions.length : 0}
-      infoItems={infoItems}
-      actions={actions}
-      billingActions={billingActions}
-      accountActions={accountActions}
-    />
+    <>
+      <ProfileContainerPresenter
+        imgSrc={profileView.avatar}
+        userFullName={profileView.userFullName}
+        userFirstNameInitial={profileView.userFirstNameInitial}
+        planLabel={profileView.planLabel}
+        userPlan={profileView.userPlan}
+        subscriptionStatus={profileView.subscriptionStatus}
+        dailySecondsUsed={profileView.dailySecondsUsed}
+        companionCount={Array.isArray(companions) ? companions.length : 0}
+        infoItems={infoItems}
+        actions={actions}
+        billingActions={billingActions}
+        accountActions={accountActions}
+      />
+    </>
   );
 }
 

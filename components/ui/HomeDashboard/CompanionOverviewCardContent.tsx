@@ -7,6 +7,7 @@ interface CompanionOverviewCardContentProps {
   companionName: string;
   showConvoButton: boolean;
   enableNavigation: boolean;
+  tourStartConvo?: boolean;
 }
 
 function CompanionOverviewCardContent({
@@ -14,6 +15,7 @@ function CompanionOverviewCardContent({
   companionName,
   showConvoButton,
   enableNavigation,
+  tourStartConvo = false,
 }: CompanionOverviewCardContentProps) {
   return (
     <div className="flex flex-1 flex-col p-3 text-center sm:p-4">
@@ -26,6 +28,7 @@ function CompanionOverviewCardContent({
           <CompanionOverviewCardAction
             cardHref={cardHref}
             enableNavigation={enableNavigation}
+            tourStartConvo={tourStartConvo}
           />
         </div>
       ) : null}

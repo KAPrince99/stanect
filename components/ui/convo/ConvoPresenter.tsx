@@ -2,9 +2,10 @@
 
 import { motion } from "framer-motion";
 import { MapPin } from "lucide-react";
-import { memo, useCallback, useState } from "react";
+import { memo, useCallback, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
+import { isAppTourOpen, subscribeAppTour } from "@/lib/app-tour";
 import { motionVariants } from "@/lib/motion";
 import { useConvoStore } from "@/store/use-convo-store";
 
@@ -37,6 +38,11 @@ function ConvoPresenter() {
     Boolean(showOnboardingTour) && !firstRunFinished && !isCallLive;
   const tourOpen = firstRunOpen || replayOpen;
   const tourVariant = firstRunOpen ? "first-run" : "full";
+  const appTourOpen = useSyncExternalStore(
+    subscribeAppTour,
+    isAppTourOpen,
+    () => false,
+  );
 
   if (isCallLive && (!firstRunFinished || replayOpen)) {
     setFirstRunFinished(true);
@@ -100,7 +106,7 @@ function ConvoPresenter() {
           <ConvoStatusHero />
           <ConvoActionBar />
 
-          {!tourOpen && !isCallLive ? (
+          {!tourOpen && !isCallLive && !appTourOpen ? (
             <Button
               type="button"
               variant="link"

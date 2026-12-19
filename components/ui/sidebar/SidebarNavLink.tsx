@@ -14,6 +14,7 @@ interface SidebarNavLinkProps {
   label: string;
   isActive: boolean;
   children: ReactNode;
+  tourId?: string;
 }
 
 export default function SidebarNavLink({
@@ -21,6 +22,7 @@ export default function SidebarNavLink({
   label,
   isActive,
   children,
+  tourId,
 }: SidebarNavLinkProps) {
   const prefetchRoute = usePrefetchRoute();
 
@@ -28,6 +30,7 @@ export default function SidebarNavLink({
     <Link
       href={href}
       prefetch
+      data-tour={tourId}
       aria-current={isActive ? "page" : undefined}
       className={sidebarTabClass(isActive)}
       onMouseEnter={() => prefetchRoute(href)}

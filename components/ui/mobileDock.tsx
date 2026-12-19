@@ -59,6 +59,17 @@ export default function MobileDock() {
             key={item.href}
             href={item.href}
             prefetch
+            data-tour={
+              item.href === "/dashboard"
+                ? "nav-dashboard-dock"
+                : item.href === "/new"
+                  ? "nav-create-dock"
+                  : item.href === "/pricing"
+                    ? "nav-pricing-dock"
+                    : item.href === "/profile"
+                      ? "nav-profile-dock"
+                      : undefined
+            }
             aria-label={item.label}
             className="relative transition-transform duration-150 active:scale-90"
             onMouseEnter={() => prefetchRoute(item.href)}

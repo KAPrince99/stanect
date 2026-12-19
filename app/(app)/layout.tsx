@@ -1,4 +1,5 @@
 import { GlobeRuntime } from "@/components/ui/GlobeRuntime";
+import AppTourHost from "@/components/ui/tour/AppTourHost";
 import MobileDock from "@/components/ui/mobileDock";
 import Navbar from "@/components/ui/navbar";
 import Sidebar from "@/components/ui/sidebar";
@@ -38,6 +39,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </div>
 
         <GlobeRuntime />
+        <AppTourHost />
 
         <Toaster
           position="bottom-right"
