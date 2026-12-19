@@ -12,7 +12,12 @@ export default function SidebarProfileLink() {
   const isActive = isSidebarRouteActive(pathname, "/profile");
 
   return (
-    <SidebarNavLink href="/profile" label="Profile" isActive={isActive}>
+    <SidebarNavLink
+      href="/profile"
+      label="Profile"
+      isActive={isActive}
+      tourId="nav-profile-sidebar"
+    >
       <UserImageContainer />
     </SidebarNavLink>
   );

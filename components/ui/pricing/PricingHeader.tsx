@@ -34,6 +34,7 @@ export function PricingHeader({
       </motion.h1>
 
       <motion.div
+        data-tour="pricing-interval"
         className="relative mx-auto mt-8 flex w-fit items-center justify-center gap-1 rounded-full border border-white/10 bg-white/5 p-1.5"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}

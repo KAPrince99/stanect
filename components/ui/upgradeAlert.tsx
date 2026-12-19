@@ -16,7 +16,10 @@ export default function UpgradeAlert({
 }) {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-6 text-center">
-      <div className="max-w-md rounded-3xl border border-white/20 bg-white/10 p-6 shadow-2xl backdrop-blur-2xl sm:p-10">
+      <div
+        data-tour="create-limit"
+        className="max-w-md rounded-3xl border border-white/20 bg-white/10 p-6 shadow-2xl backdrop-blur-2xl sm:p-10"
+      >
         <LordIcon
           src="https://cdn.lordicon.com/wdbwxkvh.json"
           trigger="loop"

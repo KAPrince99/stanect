@@ -40,9 +40,9 @@ function DashboardCompanionGrid({
     : 0;
 
   return (
-    <motion.div className={DASHBOARD_CARD_GRID}>
+    <motion.div data-tour="dashboard-companions" className={DASHBOARD_CARD_GRID}>
       <AnimatePresence initial={false} mode="popLayout">
-        {companions.map((companion) => (
+        {companions.map((companion, index) => (
           <motion.div
             key={companion.id}
             className="flex h-full min-w-0 flex-col"
@@ -60,6 +60,7 @@ function DashboardCompanionGrid({
                   ? () => onToggleFavorite(companion.id)
                   : undefined
               }
+              tourStartConvo={index === 0}
             />
           </motion.div>
         ))}

@@ -121,24 +121,26 @@ function PricingPage() {
     : 0;
 
   return (
-    <PricingPageView
-      billingInterval={billingInterval}
-      onIntervalChange={setBillingInterval}
-      currentPlan={currentPlan}
-      pendingTierKey={pendingTierKey}
-      onSelectTier={handleSubscribe}
-      isCancelDialogOpen={isCancelDialogOpen}
-      onCancelDialogOpenChange={setIsCancelDialogOpen}
-      onConfirmDowngrade={confirmDowngrade}
-      currencyDialogTier={currencyDialogTier}
-      onCurrencyDialogOpenChange={(open) => {
-        if (!open) setCurrencyDialogTier(null);
-      }}
-      onConfirmCurrencyAndPay={confirmCurrencyAndPay}
-      currencyPlanName={currencyTier?.name ?? "Pro"}
-      currencyUsdPrice={currencyUsdPrice}
-      currencyIntervalLabel={billingInterval === "monthly" ? "/month" : "/year"}
-    />
+    <>
+      <PricingPageView
+        billingInterval={billingInterval}
+        onIntervalChange={setBillingInterval}
+        currentPlan={currentPlan}
+        pendingTierKey={pendingTierKey}
+        onSelectTier={handleSubscribe}
+        isCancelDialogOpen={isCancelDialogOpen}
+        onCancelDialogOpenChange={setIsCancelDialogOpen}
+        onConfirmDowngrade={confirmDowngrade}
+        currencyDialogTier={currencyDialogTier}
+        onCurrencyDialogOpenChange={(open) => {
+          if (!open) setCurrencyDialogTier(null);
+        }}
+        onConfirmCurrencyAndPay={confirmCurrencyAndPay}
+        currencyPlanName={currencyTier?.name ?? "Pro"}
+        currencyUsdPrice={currencyUsdPrice}
+        currencyIntervalLabel={billingInterval === "monthly" ? "/month" : "/year"}
+      />
+    </>
   );
 }
 

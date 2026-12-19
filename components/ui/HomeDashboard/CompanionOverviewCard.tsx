@@ -17,6 +17,7 @@ interface CompanionOverviewCardProps {
   enableHoverLift?: boolean;
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
+  tourStartConvo?: boolean;
 }
 
 function CompanionOverviewCard({
@@ -26,6 +27,7 @@ function CompanionOverviewCard({
   enableHoverLift = true,
   isFavorite = false,
   onToggleFavorite,
+  tourStartConvo = false,
 }: CompanionOverviewCardProps) {
   const prefetchRoute = usePrefetchRoute();
   const cardHref = `/dashboard/${companion.id}`;
@@ -85,6 +87,7 @@ function CompanionOverviewCard({
         companionName={companion.companion_name}
         showConvoButton={showConvoButton}
         enableNavigation={enableNavigation}
+        tourStartConvo={tourStartConvo}
       />
     </motion.article>
   );

@@ -18,6 +18,7 @@ interface TabGridProps {
 function TabGrid({ tabs, completedTabs, isActive, onTabClick }: TabGridProps) {
   return (
     <motion.div
+      data-tour="create-stepper"
       variants={motionVariants.fadeUp}
       initial="hidden"
       animate="visible"

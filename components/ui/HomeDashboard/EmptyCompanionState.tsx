@@ -39,6 +39,7 @@ function EmptyCompanionState({
         className={cn(CREATE_PILL, "shrink-0 justify-center border-0")}
         onClick={onStartSetup}
         disabled={isPending}
+        data-tour="dashboard-empty-create"
         aria-label="Create companion"
       >
         {isPending ? (

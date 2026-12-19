@@ -97,7 +97,10 @@ function ProfileContainerPresenter({
         transition={{ ...motionTransition.soft, delay: 0.06 }}
         className="grid grid-cols-1 gap-5 sm:grid-cols-3"
       >
-        <article className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-xl backdrop-blur-xl md:p-6">
+        <article
+          data-tour="profile-daily-credit"
+          className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-xl backdrop-blur-xl md:p-6"
+        >
           <p className="type-meta uppercase tracking-wider text-white/60">
             Daily credit
           </p>
@@ -122,7 +125,10 @@ function ProfileContainerPresenter({
           )}
         </article>
 
-        <article className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-xl backdrop-blur-xl md:p-6">
+        <article
+          data-tour="profile-companions"
+          className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-xl backdrop-blur-xl md:p-6"
+        >
           <p className="type-meta uppercase tracking-wider text-white/60">
             Companions
           </p>
@@ -154,6 +160,7 @@ function ProfileContainerPresenter({
       </motion.div>
 
       <motion.div
+        data-tour="profile-billing"
         variants={motionVariants.fadeUp}
         initial="hidden"
         animate="visible"

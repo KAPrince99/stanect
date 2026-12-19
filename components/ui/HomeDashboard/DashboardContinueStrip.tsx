@@ -58,19 +58,21 @@ function DashboardContinueStrip({
           Keep going with{" "}
           <span className="font-semibold text-white">{companionName}</span>?
         </p>
-        <CtaButton
-          href={continueHref}
-          size="sm"
-          className={cn(THIN_PILL, "shrink-0 border-0")}
-          prefetch
-          aria-label="Continue convo"
-          onMouseEnter={() => prefetchRoute(continueHref)}
-          onFocus={() => prefetchRoute(continueHref)}
-          onTouchStart={() => prefetchRoute(continueHref)}
-        >
-          <span className="sm:hidden">Continue</span>
-          <span className="hidden sm:inline">Continue convo</span>
-        </CtaButton>
+        <span data-tour="dashboard-continue" className="inline-flex shrink-0">
+          <CtaButton
+            href={continueHref}
+            size="sm"
+            className={cn(THIN_PILL, "shrink-0 border-0")}
+            prefetch
+            aria-label="Continue convo"
+            onMouseEnter={() => prefetchRoute(continueHref)}
+            onFocus={() => prefetchRoute(continueHref)}
+            onTouchStart={() => prefetchRoute(continueHref)}
+          >
+            <span className="sm:hidden">Continue</span>
+            <span className="hidden sm:inline">Continue convo</span>
+          </CtaButton>
+        </span>
       </div>
 
       {showCreate ? (
@@ -86,6 +88,7 @@ function DashboardContinueStrip({
           <Link
             href="/new"
             prefetch
+            data-tour="dashboard-create"
             aria-label="Create companion"
             onMouseEnter={() => prefetchRoute("/new")}
             onFocus={() => prefetchRoute("/new")}

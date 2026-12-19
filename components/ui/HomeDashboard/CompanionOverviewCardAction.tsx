@@ -5,21 +5,28 @@ import { CtaButton } from "@/components/ui/CtaButton";
 interface CompanionOverviewCardActionProps {
   cardHref: string;
   enableNavigation: boolean;
+  tourStartConvo?: boolean;
 }
 
 function CompanionOverviewCardAction({
   cardHref,
   enableNavigation,
+  tourStartConvo = false,
 }: CompanionOverviewCardActionProps) {
   return (
-    <CtaButton
-      href={enableNavigation ? cardHref : undefined}
-      size="md"
-      className="w-full shadow-lg"
-      disabled={!enableNavigation}
+    <div
+      data-tour={tourStartConvo ? "dashboard-start-convo" : undefined}
+      className="w-full"
     >
-      Start Convo
-    </CtaButton>
+      <CtaButton
+        href={enableNavigation ? cardHref : undefined}
+        size="md"
+        className="w-full shadow-lg"
+        disabled={!enableNavigation}
+      >
+        Start Convo
+      </CtaButton>
+    </div>
   );
 }
 

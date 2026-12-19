@@ -7,6 +7,7 @@ import { useGlobeRuntime } from "../GlobeRuntime";
 import { useConvoData } from "@/hooks/useConvoData";
 import { useConvoSession } from "@/hooks/useConvoSession";
 import { useCompanionTranscript } from "@/hooks/useCompanionTranscript";
+import { markFirstConversationStarted } from "@/lib/app-tour";
 import { setLastCompanionId } from "@/lib/last-companion";
 import { useConvoStore } from "@/store/use-convo-store";
 import BackButton from "@/components/ui/BackButton";
@@ -38,6 +39,10 @@ function ConvoContainer({
   useEffect(() => {
     if (id) setLastCompanionId(id);
   }, [id]);
+
+  useEffect(() => {
+    if (showOnboardingIntro) markFirstConversationStarted();
+  }, [showOnboardingIntro]);
 
   useEffect(() => {
     void import("@/components/ui/GlobeCanvas");

@@ -90,7 +90,7 @@ function PricingPageView({
           onIntervalChange={onIntervalChange}
         />
 
-        <div className={PRICING_TIER_GRID}>
+        <div data-tour="pricing-plans" className={PRICING_TIER_GRID}>
           {TIERS.map((tier, index) => (
             <PricingTierCard
               key={tier.key}

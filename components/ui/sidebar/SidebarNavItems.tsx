@@ -23,6 +23,15 @@ export default function SidebarNavItems() {
             href={item.href}
             label={item.label}
             isActive={isActive}
+            tourId={
+              item.href === "/dashboard"
+                ? "nav-dashboard-sidebar"
+                : item.href === "/new"
+                  ? "nav-create-sidebar"
+                  : item.href === "/pricing"
+                    ? "nav-pricing-sidebar"
+                    : undefined
+            }
           >
             <LordIcon
               src={item.lordIcon}
