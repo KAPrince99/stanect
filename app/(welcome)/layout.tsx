@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Bare shell for first-run bootstrap — no navbar, sidebar, or dock. */
+/** Bare shell for first-run conversation setup — no navbar, sidebar, or dock. */
 export default function WelcomeLayout({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-screen text-white antialiased">

@@ -38,7 +38,10 @@ describe("ConvoActionBar", () => {
 
   it("keeps start disabled when the companion has no assistant", async () => {
     const user = userEvent.setup();
-    const stage = convoStage({ hasAssistantId: false });
+    const stage = convoStage({
+      hasAssistantId: false,
+      assistantAttachStatus: "pending",
+    });
     renderBar(stage);
 
     const start = screen.getByRole("button", { name: "Connecting voice…" });
@@ -46,6 +49,36 @@ describe("ConvoActionBar", () => {
 
     await user.click(start);
     expect(stage.onStartCall).not.toHaveBeenCalled();
+  });
+
+  it("lets the caller retry after voice setup fails", async () => {
+    const user = userEvent.setup();
+    const stage = convoStage({
+      hasAssistantId: false,
+      assistantAttachStatus: "failed",
+    });
+    renderBar(stage);
+
+    const retry = screen.getByRole("button", {
+      name: "Voice setup failed — Retry",
+    });
+    expect(retry).toBeEnabled();
+
+    await user.click(retry);
+    expect(stage.onRetryVoice).toHaveBeenCalledOnce();
+    expect(stage.onStartCall).not.toHaveBeenCalled();
+  });
+
+  it("shows Reconnecting… while a voice retry is in progress", () => {
+    renderBar(
+      convoStage({
+        hasAssistantId: false,
+        assistantAttachStatus: "failed",
+        voiceRetrying: true,
+      }),
+    );
+
+    expect(screen.getByRole("button", { name: "Reconnecting…" })).toBeDisabled();
   });
 
   it("uses the shared button styles: green start (same size as the dashboard buttons), red end", () => {

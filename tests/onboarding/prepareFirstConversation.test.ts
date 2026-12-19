@@ -33,6 +33,7 @@ const {
     users: [] as UserRow[],
     companions: [] as CompanionRow[],
     avatars: [{ id: "avatar_1" }],
+    raceInsertPetra: false,
   };
 
   function createMockClient() {
@@ -212,6 +213,36 @@ const {
               return api;
             },
             insert(payload: Record<string, unknown>) {
+              if (
+                db.raceInsertPetra &&
+                String(payload.companion_name) === "Petra"
+              ) {
+                db.companions.push({
+                  id: "petra_existing",
+                  companion_name: "Petra",
+                  scene: String(payload.scene),
+                  voice: String(payload.voice),
+                  duration: String(payload.duration),
+                  country: (payload.country as string | null) ?? null,
+                  username: (payload.username as string | null) ?? null,
+                  assistant_id: null,
+                  owner_id: String(payload.owner_id),
+                });
+                db.raceInsertPetra = false;
+                return {
+                  select() {
+                    return {
+                      async single() {
+                        return {
+                          data: null,
+                          error: { code: "23505", message: "duplicate" },
+                        };
+                      },
+                    };
+                  },
+                };
+              }
+
               const row: CompanionRow = {
                 id: `companion_${db.companions.length + 1}`,
                 companion_name: String(payload.companion_name),
@@ -282,16 +313,26 @@ vi.mock("@/lib/buildAssistant", () => ({
   buildAssistant: vi.fn(() => ({ name: "Petra" })),
 }));
 
-import { bootstrapFirstOnboarding } from "@/app/(app)/actions/bootstrap";
-import { FIRST_ONBOARDING_COMPLETED_AT_KEY } from "@/lib/first-onboarding";
+vi.mock("@/lib/attach-companion-assistant", () => ({
+  attachCompanionAssistant: vi.fn(),
+}));
 
-describe("bootstrapFirstOnboarding", () => {
+import { after } from "next/server";
+import { prepareFirstConversation } from "@/app/(app)/actions/prepare-first-conversation";
+import {
+  FIRST_CONVERSATION_STATUS_KEY,
+  FIRST_ONBOARDING_COMPLETED_AT_KEY,
+} from "@/lib/first-onboarding";
+
+describe("prepareFirstConversation", () => {
   const originalForce = process.env.NEXT_PUBLIC_FORCE_NEW_USER_ONBOARDING;
 
   beforeEach(() => {
     db.users = [];
     db.companions = [];
     db.avatars = [{ id: "avatar_1" }];
+    db.raceInsertPetra = false;
+    vi.mocked(after).mockClear();
     auth.mockResolvedValue({ userId: "clerk_1" });
     currentUser.mockResolvedValue({
       firstName: "Ada",
@@ -325,7 +366,7 @@ describe("bootstrapFirstOnboarding", () => {
       plan: "free",
     });
 
-    await expect(bootstrapFirstOnboarding()).resolves.toEqual({
+    await expect(prepareFirstConversation()).resolves.toEqual({
       kind: "returning",
     });
     expect(db.companions).toHaveLength(0);
@@ -353,19 +394,32 @@ describe("bootstrapFirstOnboarding", () => {
       owner_id: "clerk_1",
     });
 
-    await expect(bootstrapFirstOnboarding()).resolves.toEqual({
+    await expect(prepareFirstConversation()).resolves.toEqual({
       kind: "returning",
     });
     expect(db.companions).toHaveLength(1);
   });
 
   it("creates Petra for a brand-new user", async () => {
-    await expect(bootstrapFirstOnboarding()).resolves.toEqual({
+    await expect(prepareFirstConversation()).resolves.toEqual({
       kind: "new",
       companionId: "companion_1",
     });
     expect(db.companions[0]?.companion_name).toBe("Petra");
-    expect(db.users[0]?.metadata[FIRST_ONBOARDING_COMPLETED_AT_KEY]).toBeTruthy();
+    expect(db.users[0]?.metadata[FIRST_ONBOARDING_COMPLETED_AT_KEY]).toBeFalsy();
+    expect(db.users[0]?.metadata[FIRST_CONVERSATION_STATUS_KEY]).toBe("pending");
+    expect(after).toHaveBeenCalled();
+  });
+
+  it("reuses Petra when a concurrent insert hits the unique index", async () => {
+    db.raceInsertPetra = true;
+
+    await expect(prepareFirstConversation()).resolves.toEqual({
+      kind: "new",
+      companionId: "petra_existing",
+    });
+    expect(db.companions).toHaveLength(1);
+    expect(db.companions[0]?.id).toBe("petra_existing");
   });
 
   it("force mode does not yank users who already have companions back to caller", async () => {
@@ -393,7 +447,7 @@ describe("bootstrapFirstOnboarding", () => {
       owner_id: "clerk_1",
     });
 
-    await expect(bootstrapFirstOnboarding()).resolves.toEqual({
+    await expect(prepareFirstConversation()).resolves.toEqual({
       kind: "returning",
     });
     expect(db.companions).toHaveLength(1);
@@ -413,7 +467,7 @@ describe("bootstrapFirstOnboarding", () => {
       plan: "free",
     });
 
-    await expect(bootstrapFirstOnboarding()).resolves.toEqual({
+    await expect(prepareFirstConversation()).resolves.toEqual({
       kind: "new",
       companionId: "companion_1",
     });
@@ -430,7 +484,7 @@ describe("bootstrapFirstOnboarding", () => {
       plan: "free",
     });
 
-    await expect(bootstrapFirstOnboarding()).resolves.toEqual({
+    await expect(prepareFirstConversation()).resolves.toEqual({
       kind: "new",
       companionId: "companion_1",
     });
@@ -452,13 +506,14 @@ describe("bootstrapFirstOnboarding", () => {
       plan: "free",
     });
 
-    await expect(bootstrapFirstOnboarding()).resolves.toEqual({
+    await expect(prepareFirstConversation()).resolves.toEqual({
       kind: "new",
       companionId: "companion_1",
     });
     expect(db.users[0]?.clerk_user_id).toBe("clerk_1");
     expect(db.users[0]?.total_lifetime_seconds).toBe(0);
-    expect(db.users[0]?.metadata[FIRST_ONBOARDING_COMPLETED_AT_KEY]).toBeTruthy();
+    expect(db.users[0]?.metadata[FIRST_ONBOARDING_COMPLETED_AT_KEY]).toBeFalsy();
+    expect(db.users[0]?.metadata[FIRST_CONVERSATION_STATUS_KEY]).toBe("pending");
     expect(db.companions).toHaveLength(1);
   });
 });

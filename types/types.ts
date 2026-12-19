@@ -23,7 +23,8 @@ export interface CompanionProps {
   scene: string;
   voice: string;
   username: string;
-  assistant_id: string;
+  assistant_id: string | null;
+  assistant_attach_status?: "pending" | "attaching" | "ready" | "failed" | null;
 }
 
 export interface AssistantCompanionContext {
