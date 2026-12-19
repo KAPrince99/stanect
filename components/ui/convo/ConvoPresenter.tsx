@@ -2,8 +2,9 @@
 
 import { motion } from "framer-motion";
 import { MapPin } from "lucide-react";
-import { memo, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { motionVariants } from "@/lib/motion";
 import { useConvoStore } from "@/store/use-convo-store";
 
@@ -30,25 +31,26 @@ function ConvoPresenter() {
   const callStatus = useConvoStore((s) => s.callStatus);
   const isCallLive =
     callStatus === "ACTIVE" || callStatus === "CONNECTING";
-  const [tourOpen, setTourOpen] = useState(false);
+  const [firstRunFinished, setFirstRunFinished] = useState(false);
+  const [replayOpen, setReplayOpen] = useState(false);
+  const firstRunOpen =
+    Boolean(showOnboardingTour) && !firstRunFinished && !isCallLive;
+  const tourOpen = firstRunOpen || replayOpen;
+  const tourVariant = firstRunOpen ? "first-run" : "full";
 
-  useEffect(() => {
-    if (!showOnboardingTour) return;
-
-    // Let the convo UI settle, then start the spotlight tour.
-    const timer = window.setTimeout(() => {
-      setTourOpen(true);
-    }, 1000);
-
-    return () => window.clearTimeout(timer);
-  }, [showOnboardingTour]);
+  if (isCallLive && (!firstRunFinished || replayOpen)) {
+    setFirstRunFinished(true);
+    setReplayOpen(false);
+  }
 
   const onTourComplete = useCallback(() => {
-    setTourOpen(false);
+    setFirstRunFinished(true);
+    setReplayOpen(false);
   }, []);
 
   const onTryTourAgain = useCallback(() => {
-    setTourOpen(true);
+    setFirstRunFinished(true);
+    setReplayOpen(true);
   }, []);
 
   return (
@@ -99,13 +101,14 @@ function ConvoPresenter() {
           <ConvoActionBar />
 
           {!tourOpen && !isCallLive ? (
-            <button
+            <Button
               type="button"
+              variant="link"
               onClick={onTryTourAgain}
-              className="type-meta z-20 mb-3 text-white/55 underline-offset-4 transition-colors hover:text-white/85 hover:underline"
+              className="type-meta z-20 mb-3 h-auto p-0 text-white/55 underline-offset-4 hover:text-white/85"
             >
               Try tour again
-            </button>
+            </Button>
           ) : null}
         </div>
 
@@ -119,6 +122,7 @@ function ConvoPresenter() {
 
       <ConvoSpotlightTour
         open={tourOpen}
+        variant={tourVariant}
         companionName={companionName}
         companionScene={companionScene}
         onComplete={onTourComplete}

@@ -41,6 +41,7 @@ vi.mock("@/hooks/useConvoData", () => ({
     isLoading: convoData.isLoading,
     userPlan: convoData.userPlan,
     userAvatarUrl: convoData.userAvatarUrl,
+    retryVoiceAttach: vi.fn(),
   }),
 }));
 

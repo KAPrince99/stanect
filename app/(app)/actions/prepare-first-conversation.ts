@@ -3,20 +3,21 @@
 import { after } from "next/server";
 import { auth, currentUser } from "@clerk/nextjs/server";
 
-import { buildAssistant } from "@/lib/buildAssistant";
+import { attachCompanionAssistant } from "@/lib/attach-companion-assistant";
 import { resolveDefaultCompanionCountry } from "@/lib/build-default-companion-country";
 import { DEFAULT_COMPANION } from "@/lib/default-companion";
 import {
   isForceNewUserOnboarding,
   readFirstOnboardingCompletedAt,
-  withFirstOnboardingCompletedAt,
+  withFirstConversationReady,
+  withFirstConversationStatus,
   withoutFirstOnboardingCompletedAt,
 } from "@/lib/first-onboarding";
 import { type PlanType } from "@/lib/plan-limits";
 import { hasReachedCompanionLimit } from "@/lib/plan-utils";
 import { fetchSubscriptionStatus } from "./subs";
 
-export type BootstrapResult =
+export type PrepareFirstConversationResult =
   | { kind: "returning" }
   | { kind: "new"; companionId: string };
 
@@ -32,10 +33,13 @@ type CompanionRow = {
   owner_id: string;
 };
 
-const USER_BOOTSTRAP_SELECT =
+const USER_PROFILE_SELECT =
   "id, clerk_user_id, country, metadata, total_lifetime_seconds, plan";
 
-type BootstrapUserRow = {
+const COMPANION_SELECT =
+  "id, companion_name, scene, voice, duration, country, username, assistant_id, owner_id";
+
+type UserProfileRow = {
   id: string;
   clerk_user_id: string;
   country: string | null;
@@ -48,7 +52,7 @@ async function ensureUserRow(input: {
   clerkUserId: string;
   email: string | null;
   name: string | null;
-}): Promise<BootstrapUserRow> {
+}): Promise<UserProfileRow> {
   const { supabase } = await import("@/lib/supa-service");
 
   // Prefer lookup over upsert: users.email is unique, so an insert that only
@@ -56,7 +60,7 @@ async function ensureUserRow(input: {
   // (webhook race, or an older row for the same email).
   const { data: byClerk, error: byClerkError } = await supabase
     .from("users")
-    .select(USER_BOOTSTRAP_SELECT)
+    .select(USER_PROFILE_SELECT)
     .eq("clerk_user_id", input.clerkUserId)
     .maybeSingle();
 
@@ -75,13 +79,13 @@ async function ensureUserRow(input: {
         })
         .eq("clerk_user_id", input.clerkUserId);
     }
-    return byClerk as BootstrapUserRow;
+    return byClerk as UserProfileRow;
   }
 
   if (input.email) {
     const { data: byEmail, error: byEmailError } = await supabase
       .from("users")
-      .select(USER_BOOTSTRAP_SELECT)
+      .select(USER_PROFILE_SELECT)
       .eq("email", input.email)
       .maybeSingle();
 
@@ -102,7 +106,7 @@ async function ensureUserRow(input: {
           updated_at: new Date().toISOString(),
         })
         .eq("id", byEmail.id)
-        .select(USER_BOOTSTRAP_SELECT)
+        .select(USER_PROFILE_SELECT)
         .single();
 
       if (linkError || !linked) {
@@ -111,7 +115,7 @@ async function ensureUserRow(input: {
         );
       }
 
-      return linked as BootstrapUserRow;
+      return linked as UserProfileRow;
     }
   }
 
@@ -122,26 +126,26 @@ async function ensureUserRow(input: {
       email: input.email,
       name: input.name,
     })
-    .select(USER_BOOTSTRAP_SELECT)
+    .select(USER_PROFILE_SELECT)
     .single();
 
   if (!createError && created) {
-    return created as BootstrapUserRow;
+    return created as UserProfileRow;
   }
 
-  // Concurrent webhook/bootstrap insert — re-read instead of failing.
+  // Concurrent webhook insert — re-read instead of failing.
   const { data: raced } = await supabase
     .from("users")
-    .select(USER_BOOTSTRAP_SELECT)
+    .select(USER_PROFILE_SELECT)
     .eq("clerk_user_id", input.clerkUserId)
     .maybeSingle();
 
-  if (raced) return raced as BootstrapUserRow;
+  if (raced) return raced as UserProfileRow;
 
   if (input.email) {
     const { data: racedEmail } = await supabase
       .from("users")
-      .select(USER_BOOTSTRAP_SELECT)
+      .select(USER_PROFILE_SELECT)
       .eq("email", input.email)
       .maybeSingle();
     if (racedEmail) {
@@ -155,33 +159,47 @@ async function ensureUserRow(input: {
           updated_at: new Date().toISOString(),
         })
         .eq("id", racedEmail.id)
-        .select(USER_BOOTSTRAP_SELECT)
+        .select(USER_PROFILE_SELECT)
         .single();
 
-      if (!linkError && linked) return linked as BootstrapUserRow;
+      if (!linkError && linked) return linked as UserProfileRow;
     }
   }
 
   throw new Error(createError?.message || "Failed to ensure user profile");
 }
 
-async function markFirstOnboardingCompleted(
+async function writeUserMetadata(
   clerkUserId: string,
-  metadata: unknown,
+  metadata: Record<string, unknown>,
 ) {
   const { supabase } = await import("@/lib/supa-service");
-  const completedAt = new Date().toISOString();
   const { error } = await supabase
     .from("users")
     .update({
-      metadata: withFirstOnboardingCompletedAt(metadata, completedAt),
-      updated_at: completedAt,
+      metadata,
+      updated_at: new Date().toISOString(),
     })
     .eq("clerk_user_id", clerkUserId);
 
   if (error) {
-    console.error("Failed to mark first onboarding complete:", error.message);
+    console.error("Failed to update first conversation metadata:", error.message);
   }
+}
+
+function scheduleAssistantAttach(companion: CompanionRow) {
+  if (companion.assistant_id) return;
+
+  after(async () => {
+    try {
+      await attachCompanionAssistant({
+        companionId: companion.id,
+        ownerId: companion.owner_id,
+      });
+    } catch (error) {
+      console.error("Background Petra voice setup failed:", error);
+    }
+  });
 }
 
 type ServiceClient = Awaited<
@@ -201,72 +219,10 @@ async function resolveAvatarId(supabase: ServiceClient) {
   return avatar.id as string;
 }
 
-async function createVapiAssistant(companion: CompanionRow) {
-  if (!process.env.VAPI_PRIVATE_KEY) {
-    throw new Error("Vapi private key is not configured");
-  }
-
-  const assistantConfig = buildAssistant({
-    companion_name: companion.companion_name,
-    scene: companion.scene,
-    voice: companion.voice,
-    duration: companion.duration,
-    country: companion.country,
-    username: companion.username,
-  });
-
-  const vapiRes = await fetch("https://api.vapi.ai/assistant", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.VAPI_PRIVATE_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(assistantConfig),
-  });
-
-  if (!vapiRes.ok) {
-    const errorText = await vapiRes.text();
-    throw new Error(errorText || "Failed to create AI assistant");
-  }
-
-  const raw = (await vapiRes.json()) as Record<string, unknown>;
-  const assistantId =
-    typeof raw.id === "string" && raw.id.length > 0 ? raw.id : null;
-  if (!assistantId) throw new Error("Assistant created without a valid id");
-  return assistantId;
-}
-
-function scheduleAssistantAttach(companion: CompanionRow) {
-  if (companion.assistant_id) return;
-
-  after(async () => {
-    try {
-      const { supabase } = await import("@/lib/supa-service");
-      const { data: latest } = await supabase
-        .from("companions")
-        .select("id, assistant_id, companion_name, scene, voice, duration, country, username, owner_id")
-        .eq("id", companion.id)
-        .maybeSingle();
-
-      if (!latest || latest.assistant_id) return;
-
-      const assistantId = await createVapiAssistant(latest as CompanionRow);
-      await supabase
-        .from("companions")
-        .update({ assistant_id: assistantId })
-        .eq("id", companion.id);
-    } catch (error) {
-      console.error("Background Petra voice setup failed:", error);
-    }
-  });
-}
-
 async function findPetra(supabase: ServiceClient, userId: string) {
   const { data, error } = await supabase
     .from("companions")
-    .select(
-      "id, companion_name, scene, voice, duration, country, username, assistant_id, owner_id",
-    )
+    .select(COMPANION_SELECT)
     .eq("owner_id", userId)
     .eq("companion_name", DEFAULT_COMPANION.companion_name)
     .order("created_at", { ascending: true })
@@ -280,14 +236,20 @@ async function findPetra(supabase: ServiceClient, userId: string) {
 async function listCompanions(supabase: ServiceClient, userId: string) {
   const { data, error } = await supabase
     .from("companions")
-    .select(
-      "id, companion_name, scene, voice, duration, country, username, assistant_id, owner_id",
-    )
+    .select(COMPANION_SELECT)
     .eq("owner_id", userId)
     .order("created_at", { ascending: true });
 
   if (error) throw new Error(error.message);
   return (data as CompanionRow[]) ?? [];
+}
+
+function isUniqueViolation(error: { code?: string; message?: string } | null) {
+  if (!error) return false;
+  return (
+    error.code === "23505" ||
+    Boolean(error.message?.toLowerCase().includes("duplicate"))
+  );
 }
 
 async function createPetraCompanion(input: {
@@ -308,25 +270,27 @@ async function createPetraCompanion(input: {
       country: input.country,
       owner_id: input.userId,
       username: input.username,
+      assistant_attach_status: "pending",
     })
-    .select(
-      "id, companion_name, scene, voice, duration, country, username, assistant_id, owner_id",
-    )
+    .select(COMPANION_SELECT)
     .single();
 
-  if (error || !data) {
-    throw new Error(error?.message || "Failed to create Petra");
+  if (data) return data as CompanionRow;
+
+  if (isUniqueViolation(error)) {
+    const existing = await findPetra(input.supabase, input.userId);
+    if (existing) return existing;
   }
 
-  return data as CompanionRow;
+  throw new Error(error?.message || "Failed to create Petra");
 }
 
 /**
- * First-login bootstrap: ensure profile + Petra, then send callers to conversation.
- * Returning users (companions / completed flag / usage) skip Petra auto-create
+ * First-login setup: ensure profile + Petra row, then send callers to conversation.
+ * Voice attach happens after redirect. Returning users skip Petra auto-create
  * unless the force-new-user flag is on for an empty account.
  */
-export async function bootstrapFirstOnboarding(): Promise<BootstrapResult> {
+export async function prepareFirstConversation(): Promise<PrepareFirstConversationResult> {
   const { userId } = await auth();
   if (!userId) throw new Error("Unauthorized");
 
@@ -352,9 +316,6 @@ export async function bootstrapFirstOnboarding(): Promise<BootstrapResult> {
 
   // Already has companions → never send them through the first-run caller redirect again.
   if (companions.length > 0) {
-    if (!completedAt) {
-      await markFirstOnboardingCompleted(userId, profile.metadata);
-    }
     return { kind: "returning" };
   }
 
@@ -371,7 +332,6 @@ export async function bootstrapFirstOnboarding(): Promise<BootstrapResult> {
     const atLimit = hasReachedCompanionLimit(companions.length, userPlan);
 
     if (atLimit) {
-      // Free tier already full — open an existing companion instead of failing.
       petra = companions[0] ?? null;
       if (!petra) {
         throw new Error("Companion limit reached and no companion available");
@@ -393,10 +353,17 @@ export async function bootstrapFirstOnboarding(): Promise<BootstrapResult> {
     }
   }
 
-  scheduleAssistantAttach(petra);
-
-  if (!force) {
-    await markFirstOnboardingCompleted(userId, profile.metadata);
+  if (petra.assistant_id) {
+    await writeUserMetadata(
+      userId,
+      withFirstConversationReady(profile.metadata, new Date().toISOString()),
+    );
+  } else {
+    await writeUserMetadata(
+      userId,
+      withFirstConversationStatus(profile.metadata, "pending"),
+    );
+    scheduleAssistantAttach(petra);
   }
 
   return { kind: "new", companionId: petra.id };

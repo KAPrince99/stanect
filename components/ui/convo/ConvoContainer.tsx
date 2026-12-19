@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { memo, useCallback, useEffect, useMemo } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 
 import { useGlobeRuntime } from "../GlobeRuntime";
 import { useConvoData } from "@/hooks/useConvoData";
@@ -26,7 +26,9 @@ function ConvoContainer({
   showOnboardingIntro = false,
 }: ConvoContainerProps) {
   const router = useRouter();
-  const { companion, isLoading, userPlan, userAvatarUrl } = useConvoData(id);
+  const { companion, isLoading, userPlan, userAvatarUrl, retryVoiceAttach } =
+    useConvoData(id);
+  const [voiceRetrying, setVoiceRetrying] = useState(false);
   const callStatus = useConvoStore((s) => s.callStatus);
   const isCallInProgress =
     callStatus === "ACTIVE" || callStatus === "CONNECTING";
@@ -68,6 +70,15 @@ function ConvoContainer({
     router.push("/dashboard");
   }, [router]);
 
+  const onRetryVoice = useCallback(async () => {
+    setVoiceRetrying(true);
+    try {
+      await retryVoiceAttach();
+    } finally {
+      setVoiceRetrying(false);
+    }
+  }, [retryVoiceAttach]);
+
   const deleteAction = useMemo(
     () =>
       !isCallInProgress ? (
@@ -90,6 +101,8 @@ function ConvoContainer({
       userAvatarUrl: userAvatarUrl ?? null,
       userPlan,
       hasAssistantId,
+      assistantAttachStatus: companion?.assistant_attach_status ?? null,
+      voiceRetrying,
       isDesktop,
       loadingMute,
       loadingStart,
@@ -97,6 +110,7 @@ function ConvoContainer({
       onStartCall,
       onMuteToggle,
       onEndCall,
+      onRetryVoice,
       onUpgrade,
       onDashboard,
       backAction,
@@ -108,9 +122,11 @@ function ConvoContainer({
       companion?.companion_name,
       companion?.scene,
       companion?.avatars?.image_url,
+      companion?.assistant_attach_status,
       userAvatarUrl,
       userPlan,
       hasAssistantId,
+      voiceRetrying,
       isDesktop,
       loadingMute,
       loadingStart,
@@ -118,6 +134,7 @@ function ConvoContainer({
       onStartCall,
       onMuteToggle,
       onEndCall,
+      onRetryVoice,
       onUpgrade,
       onDashboard,
       backAction,

@@ -10,6 +10,8 @@ export type ConvoStageContextValue = {
   userAvatarUrl?: string | null;
   userPlan: "free" | "pro" | "king";
   hasAssistantId: boolean;
+  assistantAttachStatus?: "pending" | "attaching" | "ready" | "failed" | null;
+  voiceRetrying?: boolean;
   isDesktop: boolean;
   loadingMute: boolean;
   loadingStart: boolean;
@@ -17,11 +19,12 @@ export type ConvoStageContextValue = {
   onStartCall: () => void | Promise<void>;
   onMuteToggle: () => void | Promise<void>;
   onEndCall: () => void | Promise<void>;
+  onRetryVoice?: () => void | Promise<void>;
   onUpgrade: () => void;
   onDashboard: () => void;
   backAction?: ReactNode;
   deleteAction?: ReactNode;
-  /** First-run spotlight tour after welcome bootstrap. */
+  /** First-run spotlight tour after prepareFirstConversation. */
   showOnboardingTour?: boolean;
 };
 

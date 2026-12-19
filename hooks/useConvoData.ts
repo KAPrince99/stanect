@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useUser } from "@clerk/nextjs";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getSingleCompanion, getUser } from "@/app/(app)/actions/actions";
+import { ensureCompanionAssistant } from "@/app/(app)/actions/ensure-companion-assistant";
 import { fetchSubscriptionStatus } from "@/app/(app)/actions/subs";
 
 export type UserPlan = "free" | "pro" | "king";
@@ -16,6 +18,8 @@ function normalizeUserPlan(plan: unknown): UserPlan {
 
 export function useConvoData(id: string) {
   const { user } = useUser();
+  const queryClient = useQueryClient();
+  const attachStartedFor = useRef<string | null>(null);
 
   const { data: companion, isLoading: isCompanionLoading } = useQuery({
     queryKey: ["companions", id],
@@ -43,11 +47,33 @@ export function useConvoData(id: string) {
     staleTime: Infinity,
   });
 
+  useEffect(() => {
+    if (!companion?.id || companion.assistant_id) return;
+    if (attachStartedFor.current === companion.id) return;
+    attachStartedFor.current = companion.id;
+
+    void ensureCompanionAssistant(companion.id)
+      .then(() =>
+        queryClient.invalidateQueries({ queryKey: ["companions", id] }),
+      )
+      .catch(() => {
+        attachStartedFor.current = null;
+      });
+  }, [companion?.id, companion?.assistant_id, id, queryClient]);
+
+  const retryVoiceAttach = async () => {
+    if (!companion?.id) return;
+    attachStartedFor.current = companion.id;
+    await ensureCompanionAssistant(companion.id);
+    await queryClient.invalidateQueries({ queryKey: ["companions", id] });
+  };
+
   return {
     companion: companion ?? null,
     isLoading: isCompanionLoading || isSubscriptionLoading,
     userPlan: normalizeUserPlan(subscriptionData?.plan),
     userAvatarUrl:
       profile?.profile_picture || user?.imageUrl || FALLBACK_USER_AVATAR,
+    retryVoiceAttach,
   };
 }

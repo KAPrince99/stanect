@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 const PAD = 8;
 
 type HoleShape = "circle" | "pill" | "chip" | "panel";
+type TourVariant = "full" | "first-run";
+type FirstRunPhase = "welcome" | "rest" | "start-only";
 
 type TourStep = {
   target: string;
@@ -35,6 +37,7 @@ type TipPos = {
 };
 
 function isVisibleTourTarget(selector: string) {
+  if (typeof document === "undefined") return false;
   const el = document.querySelector(selector);
   if (!(el instanceof HTMLElement)) return false;
   const rect = el.getBoundingClientRect();
@@ -95,6 +98,7 @@ function buildSteps(companionName: string, scene?: string | null): TourStep[] {
 }
 
 function readHole(selector: string, shape: HoleShape): Hole | null {
+  if (typeof document === "undefined") return null;
   const el = document.querySelector(selector);
   if (!(el instanceof HTMLElement)) return null;
   const rect = el.getBoundingClientRect();
@@ -189,6 +193,7 @@ interface ConvoSpotlightTourProps {
   open: boolean;
   companionName?: string;
   companionScene?: string | null;
+  variant?: TourVariant;
   onComplete: () => void;
 }
 
@@ -196,30 +201,56 @@ export default function ConvoSpotlightTour({
   open,
   companionName = "Petra",
   companionScene,
+  variant = "full",
   onComplete,
 }: ConvoSpotlightTourProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [hole, setHole] = useState<Hole | null>(null);
+  const [wasOpen, setWasOpen] = useState(open);
+  const [firstRunPhase, setFirstRunPhase] = useState<FirstRunPhase>("welcome");
 
-  const [steps, setSteps] = useState(() =>
-    buildSteps(companionName, companionScene),
-  );
-  const step = steps[stepIndex] ?? steps[0];
-  const isLastStep = stepIndex >= steps.length - 1;
+  // Derive from the live DOM so transcript panel vs mobile toggle stays correct.
+  const steps = buildSteps(companionName, companionScene);
+  const isFirstRun = variant === "first-run";
+  const showingWelcome = isFirstRun && firstRunPhase === "welcome";
+  const startCallStep = steps[steps.length - 1] ?? steps[0];
+  const step = !isFirstRun
+    ? (steps[stepIndex] ?? steps[0])
+    : firstRunPhase === "welcome"
+      ? (steps[0] ?? startCallStep)
+      : firstRunPhase === "start-only"
+        ? startCallStep
+        : (steps[stepIndex] ?? startCallStep);
+  const isLastStep = isFirstRun
+    ? firstRunPhase === "start-only" ||
+      (firstRunPhase === "rest" && stepIndex >= steps.length - 1)
+    : stepIndex >= steps.length - 1;
+  const clickThroughStartCall =
+    step.target === "[data-tour='convo-start-call']";
   const tip = hole ? tipPlacement(hole) : null;
+  const welcomeName =
+    companionName.trim() || DEFAULT_COMPANION.companion_name;
+  const progressLabel = showingWelcome
+    ? `Hey, I'm ${welcomeName}`
+    : isFirstRun && firstRunPhase === "start-only"
+      ? startCallStep.title
+      : `${stepIndex + 1} of ${steps.length} · ${step.title}`;
+  const stepBody = showingWelcome
+    ? `Hey, I'm ${welcomeName}. I'm your first voice companion. Want to start talking?`
+    : step.body;
 
-  useEffect(() => {
-    if (!open) return;
-    // Rebuild after mount so transcript panel vs mobile toggle is correct.
-    setSteps(buildSteps(companionName, companionScene));
-  }, [open, companionName, companionScene]);
-
-  useEffect(() => {
+  // Reset when the parent closes the tour, without a setState-in-effect cascade.
+  if (wasOpen !== open) {
+    setWasOpen(open);
     if (!open) {
       setStepIndex(0);
       setHole(null);
-      return;
+      setFirstRunPhase("welcome");
     }
+  }
+
+  useEffect(() => {
+    if (!open) return;
 
     const target = document.querySelector(step.target);
     if (target instanceof HTMLElement) {
@@ -247,7 +278,7 @@ export default function ConvoSpotlightTour({
       window.removeEventListener("scroll", measure, true);
       window.clearInterval(timer);
     };
-  }, [open, step, stepIndex]);
+  }, [open, step, stepIndex, firstRunPhase]);
 
   useEffect(() => {
     if (!open) return;
@@ -270,12 +301,22 @@ export default function ConvoSpotlightTour({
     setStepIndex((value) => value + 1);
   }, [finish, isLastStep]);
 
+  const startTalking = useCallback(() => {
+    setFirstRunPhase("start-only");
+    setStepIndex(steps.length - 1);
+  }, [steps.length]);
+
+  const startQuickTour = useCallback(() => {
+    setFirstRunPhase("rest");
+    setStepIndex(1);
+  }, []);
+
   return (
     <AnimatePresence>
       {open && step ? (
         <motion.div
           key="convo-spotlight"
-          className="fixed inset-0 z-[200]"
+          className="pointer-events-none fixed inset-0 z-[200]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -284,12 +325,58 @@ export default function ConvoSpotlightTour({
           aria-modal="true"
           aria-label="Conversation tour"
         >
-          <button
-            type="button"
-            className="absolute inset-0 cursor-default bg-transparent"
-            aria-label="Skip tour"
-            onClick={finish}
-          />
+          {clickThroughStartCall && hole ? (
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                className="pointer-events-auto absolute inset-x-0 top-0 cursor-default rounded-none bg-transparent p-0 hover:bg-transparent"
+                style={{ height: hole.top }}
+                aria-label="Skip tour"
+                onClick={finish}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                className="pointer-events-auto absolute left-0 cursor-default rounded-none bg-transparent p-0 hover:bg-transparent"
+                style={{
+                  top: hole.top,
+                  width: hole.left,
+                  height: hole.height,
+                }}
+                aria-label="Skip tour"
+                onClick={finish}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                className="pointer-events-auto absolute right-0 cursor-default rounded-none bg-transparent p-0 hover:bg-transparent"
+                style={{
+                  top: hole.top,
+                  left: hole.left + hole.width,
+                  height: hole.height,
+                }}
+                aria-label="Skip tour"
+                onClick={finish}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                className="pointer-events-auto absolute inset-x-0 bottom-0 cursor-default rounded-none bg-transparent p-0 hover:bg-transparent"
+                style={{ top: hole.top + hole.height }}
+                aria-label="Skip tour"
+                onClick={finish}
+              />
+            </>
+          ) : (
+            <Button
+              type="button"
+              variant="ghost"
+              className="pointer-events-auto absolute inset-0 h-auto min-h-0 w-full cursor-default rounded-none bg-transparent p-0 hover:bg-transparent"
+              aria-label="Skip tour"
+              onClick={finish}
+            />
+          )}
 
           {hole ? (
             <motion.div
@@ -324,7 +411,7 @@ export default function ConvoSpotlightTour({
 
           <motion.div
             className={cn(
-              "absolute z-10 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-white/10 bg-white/10 p-5 text-left shadow-2xl backdrop-blur-2xl",
+              "pointer-events-auto absolute z-10 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-white/10 bg-white/10 p-5 text-left shadow-2xl backdrop-blur-2xl",
               !tip && "top-1/2 left-1/2",
             )}
             initial={false}
@@ -349,38 +436,57 @@ export default function ConvoSpotlightTour({
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
-                key={stepIndex}
+                key={`${firstRunPhase}-${stepIndex}-${showingWelcome ? "welcome" : "step"}`}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={motionTransition.soft}
               >
-                <p className="type-meta text-white/65">
-                  {stepIndex + 1} of {steps.length} · {step.title}
-                </p>
-                <p className="type-body mt-2 text-sm text-white/85">
-                  {step.body}
-                </p>
+                <p className="type-meta text-white/65">{progressLabel}</p>
+                <p className="type-body mt-2 text-sm text-white/85">{stepBody}</p>
               </motion.div>
             </AnimatePresence>
 
             <div className="mt-4 flex items-center justify-between gap-3">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={finish}
-              >
-                Skip
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={goNext}
-              >
-                {isLastStep ? "Got it" : "Next"}
-              </Button>
+              {showingWelcome ? (
+                <>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={startTalking}
+                  >
+                    Start talking
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={startQuickTour}
+                  >
+                    Quick tour
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={finish}
+                  >
+                    Skip
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={goNext}
+                  >
+                    {isLastStep ? "Got it" : "Next"}
+                  </Button>
+                </>
+              )}
             </div>
           </motion.div>
         </motion.div>

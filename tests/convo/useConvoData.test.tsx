@@ -7,13 +7,17 @@ import { useConvoData } from "@/hooks/useConvoData";
 import { testMocks } from "@/tests/support/mocks";
 import { createTestQueryClient } from "@/tests/support/render";
 
-const { getSingleCompanion, getUser, fetchSubscriptionStatus } = vi.hoisted(
-  () => ({
-    getSingleCompanion: vi.fn(),
-    getUser: vi.fn(),
-    fetchSubscriptionStatus: vi.fn(),
-  }),
-);
+const {
+  getSingleCompanion,
+  getUser,
+  fetchSubscriptionStatus,
+  ensureCompanionAssistant,
+} = vi.hoisted(() => ({
+  getSingleCompanion: vi.fn(),
+  getUser: vi.fn(),
+  fetchSubscriptionStatus: vi.fn(),
+  ensureCompanionAssistant: vi.fn(),
+}));
 
 vi.mock("@/app/(app)/actions/actions", () => ({
   getSingleCompanion,
@@ -22,6 +26,10 @@ vi.mock("@/app/(app)/actions/actions", () => ({
 
 vi.mock("@/app/(app)/actions/subs", () => ({
   fetchSubscriptionStatus,
+}));
+
+vi.mock("@/app/(app)/actions/ensure-companion-assistant", () => ({
+  ensureCompanionAssistant,
 }));
 
 function renderConvoData() {
@@ -38,7 +46,16 @@ describe("useConvoData profile picture", () => {
     getSingleCompanion.mockReset();
     getUser.mockReset();
     fetchSubscriptionStatus.mockReset();
-    getSingleCompanion.mockResolvedValue({ id: "c1", companion_name: "Mia" });
+    ensureCompanionAssistant.mockReset();
+    getSingleCompanion.mockResolvedValue({
+      id: "c1",
+      companion_name: "Mia",
+      assistant_id: "asst_1",
+    });
+    ensureCompanionAssistant.mockResolvedValue({
+      assistantId: "asst_1",
+      status: "ready",
+    });
     fetchSubscriptionStatus.mockResolvedValue({ plan: "free" });
   });
 
@@ -76,6 +93,24 @@ describe("useConvoData profile picture", () => {
     expect(withDefault.result.current.userAvatarUrl).toBe(
       "/avatars/avatar_0.jpg",
     );
+  });
+
+  it("asks the server to attach voice when assistant_id is missing", async () => {
+    getSingleCompanion.mockResolvedValue({
+      id: "c1",
+      companion_name: "Petra",
+      assistant_id: null,
+      assistant_attach_status: "pending",
+    });
+
+    const { result } = renderConvoData();
+
+    await waitFor(() => {
+      expect(result.current.companion).not.toBeNull();
+    });
+    await waitFor(() => {
+      expect(ensureCompanionAssistant).toHaveBeenCalledWith("c1");
+    });
   });
 
   it("does not hold the call screen back while the picture loads", async () => {

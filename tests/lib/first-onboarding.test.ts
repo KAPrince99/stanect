@@ -1,9 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
+  FIRST_CONVERSATION_STATUS_KEY,
   FIRST_ONBOARDING_COMPLETED_AT_KEY,
   isForceNewUserOnboarding,
+  readFirstConversationStatus,
   readFirstOnboardingCompletedAt,
+  withFirstConversationReady,
+  withFirstConversationStatus,
   withFirstOnboardingCompletedAt,
   withoutFirstOnboardingCompletedAt,
 } from "@/lib/first-onboarding";
@@ -45,9 +49,25 @@ describe("first onboarding metadata", () => {
       withoutFirstOnboardingCompletedAt({
         favorite_companion_ids: ["c1"],
         [FIRST_ONBOARDING_COMPLETED_AT_KEY]: "2026-03-17T12:00:00.000Z",
+        [FIRST_CONVERSATION_STATUS_KEY]: "ready",
       }),
     ).toEqual({
       favorite_companion_ids: ["c1"],
+    });
+  });
+
+  it("writes ready status and completed timestamp together", () => {
+    expect(readFirstConversationStatus({ [FIRST_CONVERSATION_STATUS_KEY]: "pending" })).toBe(
+      "pending",
+    );
+    expect(
+      withFirstConversationReady(
+        withFirstConversationStatus({}, "attaching"),
+        "2026-03-17T12:00:00.000Z",
+      ),
+    ).toEqual({
+      [FIRST_CONVERSATION_STATUS_KEY]: "ready",
+      [FIRST_ONBOARDING_COMPLETED_AT_KEY]: "2026-03-17T12:00:00.000Z",
     });
   });
 
