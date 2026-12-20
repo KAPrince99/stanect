@@ -54,7 +54,7 @@ export const metadata: Metadata = {
 export default async function Homepage() {
   const { userId } = await auth();
   if (userId) {
-    redirect("/dashboard");
+    redirect("/welcome");
   }
   return (
     <MarketingLayout>

@@ -34,6 +34,7 @@ const {
     companions: [] as CompanionRow[],
     avatars: [{ id: "avatar_1" }],
     raceInsertPetra: false,
+    stalePetraFind: false,
   };
 
   function createMockClient() {
@@ -173,6 +174,12 @@ const {
                   return api;
                 },
                 async maybeSingle() {
+                  if (
+                    db.stalePetraFind &&
+                    filters.companion_name === "Petra"
+                  ) {
+                    return { data: null, error: null };
+                  }
                   const rows = db.companions.filter((row) => {
                     if (
                       filters.owner_id &&
@@ -332,6 +339,7 @@ describe("prepareFirstConversation", () => {
     db.companions = [];
     db.avatars = [{ id: "avatar_1" }];
     db.raceInsertPetra = false;
+    db.stalePetraFind = false;
     vi.mocked(after).mockClear();
     auth.mockResolvedValue({ userId: "clerk_1" });
     currentUser.mockResolvedValue({
@@ -413,6 +421,18 @@ describe("prepareFirstConversation", () => {
 
   it("reuses Petra when a concurrent insert hits the unique index", async () => {
     db.raceInsertPetra = true;
+
+    await expect(prepareFirstConversation()).resolves.toEqual({
+      kind: "new",
+      companionId: "petra_existing",
+    });
+    expect(db.companions).toHaveLength(1);
+    expect(db.companions[0]?.id).toBe("petra_existing");
+  });
+
+  it("reuses Petra after a unique conflict even when the named lookup stays empty", async () => {
+    db.raceInsertPetra = true;
+    db.stalePetraFind = true;
 
     await expect(prepareFirstConversation()).resolves.toEqual({
       kind: "new",

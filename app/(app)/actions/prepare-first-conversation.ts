@@ -280,6 +280,14 @@ async function createPetraCompanion(input: {
   if (isUniqueViolation(error)) {
     const existing = await findPetra(input.supabase, input.userId);
     if (existing) return existing;
+
+    // Re-list companions for this owner after the unique-index conflict.
+    const companions = await listCompanions(input.supabase, input.userId);
+    const namedPetra = companions.find(
+      (row) => row.companion_name === DEFAULT_COMPANION.companion_name,
+    );
+    if (namedPetra) return namedPetra;
+    if (companions[0]) return companions[0];
   }
 
   throw new Error(error?.message || "Failed to create Petra");

@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
+import { supabaseFetch } from "@/lib/supabase-fetch";
+
 export const getSupabaseService = () => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const key = process.env.SUPABASE_SECRET_KEY!;
@@ -14,6 +16,9 @@ export const getSupabaseService = () => {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
+    },
+    global: {
+      fetch: supabaseFetch,
     },
   });
 };
