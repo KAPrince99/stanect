@@ -1,5 +1,9 @@
 /** Shared Clerk theming for Stanect auth surfaces (login / sign-up). */
 export const stanectClerkAppearance = {
+  cssLayerName: "clerk",
+  layout: {
+    logoPlacement: "none",
+  },
   variables: {
     colorPrimary: "#e88c30",
     colorBackground: "transparent",
@@ -19,8 +23,10 @@ export const stanectClerkAppearance = {
   },
   elements: {
     rootBox: "w-full",
+    cardBox:
+      "w-full overflow-hidden rounded-3xl border border-white/10 bg-white/5 shadow-2xl shadow-black/40 backdrop-blur-xl",
     card: "w-full border-0 bg-transparent shadow-none",
-    cardBox: "w-full shadow-none",
+    logoBox: "hidden",
     headerTitle:
       "font-[family-name:var(--font-space)] text-2xl font-semibold tracking-tight text-white",
     headerSubtitle: "text-white/55",
@@ -36,8 +42,10 @@ export const stanectClerkAppearance = {
       "border border-white/15 bg-white/5 text-white placeholder:text-white/35 focus:border-amber-400/50 focus:ring-amber-400/20",
     formButtonPrimary:
       "bg-[#e88c30] text-black font-semibold shadow-none hover:bg-[#f0a45a]",
+    footer: "bg-transparent bg-none",
     footerActionLink: "text-amber-300 hover:text-amber-200",
     footerActionText: "text-white/50",
+    footerPages: "hidden",
     identityPreviewEditButton: "text-amber-300",
     formFieldInputShowPasswordButton: "text-white/50 hover:text-white",
     otpCodeFieldInput: "border border-white/15 bg-white/5 text-white",

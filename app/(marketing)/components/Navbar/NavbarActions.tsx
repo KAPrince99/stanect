@@ -5,23 +5,13 @@ import { NavbarUserMenu } from "./NavbarUserMenu";
 import { memo } from "react";
 
 interface NavbarActionsProps {
-  isLoading: boolean;
   isSignedIn?: boolean;
-  onPrimaryAction: () => void;
 }
 
-function NavbarActions({
-  isLoading,
-  isSignedIn,
-  onPrimaryAction,
-}: NavbarActionsProps) {
+function NavbarActions({ isSignedIn }: NavbarActionsProps) {
   return (
     <div className="flex items-center gap-4">
-      <NavbarPrimaryAction
-        isLoading={isLoading}
-        isSignedIn={isSignedIn}
-        onClick={onPrimaryAction}
-      />
+      <NavbarPrimaryAction isSignedIn={isSignedIn} />
 
       <SignedIn>
         <NavbarUserMenu />

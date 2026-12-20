@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative min-h-screen overflow-y-auto flex items-center justify-center">
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-y-auto">
       {/* Background */}
       <div className="fixed inset-0 -z-10 pointer-events-none">
         <div className="absolute inset-0 bg-linear-to-br from-backdrop-from via-backdrop-via to-backdrop-to" />

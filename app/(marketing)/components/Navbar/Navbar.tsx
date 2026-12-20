@@ -13,7 +13,6 @@ import DesktopNav from "./DesktopNav";
 const SECTION_LINKS = NAV_LINKS.filter(isSectionLink);
 
 export default function Navbar() {
-  const [isLoading, setIsLoading] = useState(false);
   const [activeSection, setActiveSection] = useState(
     SECTION_LINKS[0]?.id ?? NAV_LINKS[0].id,
   );
@@ -28,10 +27,6 @@ export default function Navbar() {
     },
     [scrollToSection],
   );
-
-  const handlePrimaryAction = useCallback(() => {
-    setIsLoading(true);
-  }, []);
 
   useEffect(() => {
     const elements = SECTION_LINKS.map((link) =>
@@ -67,11 +62,7 @@ export default function Navbar() {
             activeSection={activeSection}
             onSelectSection={handleScrollToSection}
           />
-          <NavbarActions
-            isLoading={isLoading}
-            isSignedIn={isSignedIn}
-            onPrimaryAction={handlePrimaryAction}
-          />
+          <NavbarActions isSignedIn={isSignedIn} />
         </div>
       </div>
     </header>

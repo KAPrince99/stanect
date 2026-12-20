@@ -1,24 +1,16 @@
-import { Loader2 } from "lucide-react";
-
 import { MarketingCta } from "@/components/ui/MarketingCta";
 
 interface NavbarPrimaryActionProps {
-  isLoading: boolean;
   isSignedIn?: boolean;
-  onClick: () => void;
 }
 
-export function NavbarPrimaryAction({
-  isLoading,
-  isSignedIn,
-  onClick,
-}: NavbarPrimaryActionProps) {
+export function NavbarPrimaryAction({ isSignedIn }: NavbarPrimaryActionProps) {
+  const href = isSignedIn ? "/dashboard" : "/login";
+
   return (
     <MarketingCta
-      href={isSignedIn ? "/dashboard" : "/login"}
-      onClick={onClick}
-      disabled={isLoading}
-      leading={isLoading ? <Loader2 className="animate-spin" /> : null}
+      href={href}
+      prefetch={href === "/login" ? true : undefined}
       className="hidden md:flex"
     >
       {isSignedIn ? "Dashboard" : "Begin"}

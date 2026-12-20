@@ -94,7 +94,7 @@ describe("route skeletons copy the live layouts", () => {
     expect(container.querySelector('[class*="100cqh"]')).toBeTruthy();
   });
 
-  it("renders auth as the two-column card with a Clerk form ghost", () => {
+  it("renders auth as a single glass card with a Clerk form ghost", () => {
     const { container } = render(<AuthRouteLoading mode="login" />);
 
     expect(
@@ -102,8 +102,9 @@ describe("route skeletons copy the live layouts", () => {
     ).toBeInTheDocument();
     expect(container.querySelector(".animate-spin")).toBeNull();
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
-    expect(container.querySelector("aside")).toBeTruthy();
-    expect(container.querySelector('[class*="max-w-[400px]"]')).toBeTruthy();
+    expect(container.querySelector("aside")).toBeNull();
+    expect(container.querySelector('[class*="max-w-[480px]"]')).toBeTruthy();
+    expect(container.querySelector(".rounded-3xl")).toBeTruthy();
     expect(
       container.querySelectorAll(".h-10.w-full.rounded-xl").length,
     ).toBeGreaterThanOrEqual(2);
@@ -145,11 +146,12 @@ describe("route skeletons copy the live layouts", () => {
   });
 
   it("announces sign-up separately from sign-in", () => {
-    render(<AuthRouteLoading mode="signup" />);
+    const { container } = render(<AuthRouteLoading mode="signup" />);
 
     expect(
       screen.getByRole("status", { name: "Loading sign up" }),
     ).toBeInTheDocument();
+    expect(container.querySelector('[class*="max-w-[480px]"]')).toBeTruthy();
   });
 
   it("renders the generic app fallback as a column card, not a spinner", () => {
