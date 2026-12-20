@@ -14,16 +14,14 @@ vi.mock("@/components/ui/lordIcon", () => ({
 describe("marketing buttons", () => {
   it("the navbar action is a primary pill that follows sign-in state", () => {
     const { rerender } = render(
-      <NavbarPrimaryAction isLoading={false} isSignedIn={false} onClick={vi.fn()} />,
+      <NavbarPrimaryAction isSignedIn={false} />,
     );
 
     const start = screen.getByRole("link", { name: "Begin" });
     expect(start).toHaveAttribute("href", "/login");
     expect(start).toHaveClass("from-brand-from", "rounded-full", "h-10");
 
-    rerender(
-      <NavbarPrimaryAction isLoading={false} isSignedIn onClick={vi.fn()} />,
-    );
+    rerender(<NavbarPrimaryAction isSignedIn />);
     expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute(
       "href",
       "/dashboard",

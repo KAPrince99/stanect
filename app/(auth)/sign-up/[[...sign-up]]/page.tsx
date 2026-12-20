@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import SignupClient from "./signupClient";
+import SignupComponent from "@/components/ui/SignupComponent";
 
 export const metadata: Metadata = {
   title: "Sign Up – Stanect AI",
@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function SignUpPage() {
   return (
-    <main className="flex items-center justify-center min-h-screen py-10 px-4 md:py-12 overflow-y-auto">
-      <SignupClient />
+    <main className="flex w-full items-center justify-center min-h-screen py-10 px-4 md:py-12 overflow-y-auto">
+      <SignupComponent />
     </main>
   );
 }

@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import LoginClient from "./loginClient";
+import LoginComponent from "@/components/ui/LoginComponent";
 
 export const metadata: Metadata = {
   title: "Login – Stanect AI",
@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <main className="flex items-center justify-center min-h-screen py-10 px-4 md:py-12 overflow-y-auto">
-      <LoginClient />
+    <main className="flex w-full items-center justify-center min-h-screen py-10 px-4 md:py-12 overflow-y-auto">
+      <LoginComponent />
     </main>
   );
 }

@@ -8,10 +8,7 @@ import AuthStage from "./auth/AuthStage";
 
 export default function SignupComponent() {
   return (
-    <AuthStage
-      title="Start practicing"
-      description="Create an account and start talking with Petra in seconds — judgment-free."
-    >
+    <AuthStage showBrand={false}>
       <SignUp
         routing="path"
         path="/sign-up"

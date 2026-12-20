@@ -32,6 +32,7 @@ export default function Scenario({ scenario }: ScenarioProps) {
               src={imageUrl || "/avatars/avatar_0.jpg"}
               alt={title}
               fill
+              sizes="(min-width: 1024px) 42rem, 100vw"
               className="object-cover"
               priority
             />

@@ -18,6 +18,7 @@ type MarketingCtaProps = {
   leading?: ReactNode;
   target?: string;
   rel?: string;
+  prefetch?: boolean;
 };
 
 /** Begin-sized marketing CTA. Primary uses shared pattern; secondary keeps size only. */
@@ -31,6 +32,7 @@ export function MarketingCta({
   leading,
   target,
   rel,
+  prefetch,
 }: MarketingCtaProps) {
   if (variant === "secondary") {
     return (
@@ -42,7 +44,7 @@ export function MarketingCta({
         size="lg"
         className={cn(marketingCtaClassName, className)}
       >
-        <Link href={href} target={target} rel={rel}>
+        <Link href={href} target={target} rel={rel} prefetch={prefetch}>
           {leading}
           {children}
         </Link>
@@ -59,6 +61,7 @@ export function MarketingCta({
       leading={leading}
       target={target}
       rel={rel}
+      prefetch={prefetch}
       className={cn(marketingCtaClassName, className)}
     >
       {children}

@@ -90,7 +90,7 @@ export default function RootLayout({
           src="https://cdn.lordicon.com/lordicon.js"
           strategy="lazyOnload"
         />
-        <ClerkProvider>
+        <ClerkProvider appearance={{ cssLayerName: "clerk" }}>
           <QueryProvider>{children}</QueryProvider>
         </ClerkProvider>
       </body>

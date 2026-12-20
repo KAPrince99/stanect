@@ -11,11 +11,7 @@ interface SvgPath {
 }
 
 interface MaskedDivProps {
-  children: React.ReactElement<
-    { className?: string } & Partial<
-      React.VideoHTMLAttributes<HTMLVideoElement>
-    >
-  >;
+  children: React.ReactNode;
   maskType?: MaskType;
   className?: string;
   backgroundColor?: string;
@@ -107,18 +103,10 @@ const MaskedDiv: React.FC<MaskedDivProps> = ({
   return (
     <section
       ref={containerRef}
-      className={`relative ${className}`}
+      className={`relative [&>video]:h-full [&>video]:w-full [&>video]:object-cover [&>video]:transition-all [&>video]:duration-300 ${className}`}
       style={containerStyle}
     >
-      {React.cloneElement(children, {
-        autoPlay: true,
-        muted: true,
-        playsInline: true,
-        loop: true,
-        className: `w-full h-full object-cover transition-all duration-300 ${
-          children.props.className || ""
-        }`,
-      })}
+      {children}
     </section>
   );
 };
