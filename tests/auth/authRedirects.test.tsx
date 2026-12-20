@@ -40,6 +40,15 @@ describe("auth redirects", () => {
     });
   });
 
+  it("SignIn sends transferable sign-ups to welcome onboarding", () => {
+    render(<LoginComponent />);
+    expect(clerkCapture.signIn).toMatchObject({
+      signUpForceRedirectUrl: "/welcome",
+      signUpFallbackRedirectUrl: "/welcome",
+      signUpUrl: "/sign-up",
+    });
+  });
+
   it("SignUp sends first-time users to welcome onboarding", () => {
     render(<SignupComponent />);
     expect(clerkCapture.signUp).toMatchObject({
